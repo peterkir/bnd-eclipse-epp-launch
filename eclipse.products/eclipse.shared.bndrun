@@ -9,7 +9,19 @@
 	../index/simrel-2026-09.xml.gz;name=SimRel-2026-09;cache=${.}/../.cache/simrel-2026-09,\
 	../index/epp-2026-09.xml.gz;name=EPP-2026-09;cache=${.}/../.cache/epp-2026-09
 
--include: ${.}/platform.macosx.aarch64.bndrun
+# The platform (osgi.os/ws/arch, VM args) comes from platform.<os>.<arch>.bndrun, which the
+# <package>.<os>.bndrun launch files include next to <package>.common.bndrun.
+
+# Eclipse features may <require> the fragments of every platform (e.g. the terminal
+# feature requires org.eclipse.cdt.core.<os>.<arch>). Such a dependency is mandatory
+# for the resolver, so the system must offer all platforms to satisfy it. The members
+# that really belong to a feature are still selected by osgi.os/ws/arch of the platform
+# file, and Equinox leaves fragments of other platforms unresolved at runtime.
+-runsystemcapabilities.platform: \
+	eclipse.platform;\
+		osgi.os:List<String>="macosx,linux,win32";\
+		osgi.ws:List<String>="cocoa,gtk,win32";\
+		osgi.arch:List<String>="aarch64,x86_64,riscv64,ppc64le"
 
 # ${feature;<id>} requires an Eclipse feature; the resolver expands it into its bundles
 feature = bnd.identity;id=${1};type=org.eclipse.update.feature

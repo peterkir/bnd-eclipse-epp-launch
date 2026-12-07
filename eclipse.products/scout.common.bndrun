@@ -1,0 +1,33 @@
+# Eclipse IDE for Scout Developers (EPP 2026-09)
+-include: ${.}/eclipse.shared.bndrun
+
+scout.features = \
+	org.eclipse.epp.package.scout.feature,\
+	org.eclipse.help,\
+	org.eclipse.jdt.bcoview.feature,\
+	org.eclipse.jdt,\
+	org.eclipse.jst.web_ui.feature,\
+	org.eclipse.m2e.feature,\
+	org.eclipse.m2e.lemminx.feature,\
+	org.eclipse.mylyn.commons.activity.feature,\
+	org.eclipse.mylyn.egit.feature,\
+	org.eclipse.mylyn.git.feature,\
+	org.eclipse.mylyn.github.feature,\
+	org.eclipse.mylyn.ide.feature,\
+	org.eclipse.mylyn.jdt.feature,\
+	org.eclipse.mylyn.jenkins.feature,\
+	org.eclipse.mylyn.reviews.feature,\
+	org.eclipse.scout.sdk-feature,\
+	org.eclipse.wst.web_ui.feature,\
+	org.eclipse.wst.xml_ui.feature
+
+-runrequires.product: \
+	${map;feature;${scout.features}},\
+	bnd.identity;id=slf4j.simple
+
+-runvm.product: \
+	-Dorg.slf4j.simpleLogger.defaultLogLevel=off
+
+-runproperties.product: \
+	eclipse.product=org.eclipse.epp.package.scout.product,\
+	osgi.instance.area.default=${user.home}/eclipse-workspaces/bnd-standalone/scout
