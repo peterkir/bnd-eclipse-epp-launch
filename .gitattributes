@@ -1,0 +1,8 @@
+* text=auto eol=lf
+
+*.sh text eol=lf
+*.bnd text eol=lf
+*.bndrun text eol=lf
+*.md text eol=lf
+
+*.gz binary

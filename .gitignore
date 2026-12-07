@@ -1,0 +1,18 @@
+.cache/
+cnf/cache/
+eclipse.products/bin/
+eclipse.products/generated/
+eclipse.products/src/
+*.lock
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+.metadata/
+.classpath
+.project
+.settings/

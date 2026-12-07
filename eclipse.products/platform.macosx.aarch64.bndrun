@@ -1,0 +1,27 @@
+# macOS Apple Silicon (cocoa/aarch64) target platform.
+# Included by eclipse.shared.bndrun. To launch on another platform, replace this file
+# by one that sets osgi.os / osgi.ws / osgi.arch (and the matching VM arguments):
+#   Linux x86_64   : linux  / gtk    / x86_64
+#   Windows x86_64 : win32  / win32  / x86_64
+#   macOS Intel    : macosx / cocoa  / x86_64
+
+# Selects the matching SWT, launcher and filesystem fragments from the features.
+-runproperties.platform: \
+	osgi.os=macosx,\
+	osgi.ws=cocoa,\
+	osgi.arch=aarch64
+
+-runvm.platform: \
+	-XstartOnFirstThread,\
+	-Dorg.eclipse.swt.internal.carbon.smallFonts
+
+# Eclipse features may <require> the fragments of every platform (e.g. the terminal
+# feature requires org.eclipse.cdt.core.<os>.<arch>). Such a dependency is mandatory
+# for the resolver, so the system must offer all platforms to satisfy it. The members
+# that really belong to a feature are still selected by osgi.os/ws/arch above, and
+# Equinox leaves fragments of other platforms unresolved at runtime.
+-runsystemcapabilities.platform: \
+	eclipse.platform;\
+		osgi.os:List<String>="macosx,linux,win32";\
+		osgi.ws:List<String>="cocoa,gtk,win32";\
+		osgi.arch:List<String>="aarch64,x86_64,riscv64,ppc64le"
