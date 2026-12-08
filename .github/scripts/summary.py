@@ -11,14 +11,14 @@ for path in glob.glob(sys.argv[1] + "/**/*.json", recursive=True):
     rows.setdefault(r["package"], {})[r["os"]] = r
 
 print("## Resolve and launch time per package and platform\n")
-print("Seconds, wall clock, one run per cell on GitHub-hosted runners. *Verify cold* = `resolve -x` "
-      "including artifact downloads, *warm* = second run from `.cache`, *Launch* = `bnd run` until the "
-      "Equinox console port accepts connections (headless, no UI). `FAIL` = verify or launch failed "
-      "or a `BundleException` was logged.\n")
+print("Seconds, wall clock, one run per cell on GitHub-hosted runners. *Resolve* = `resolve -W` "
+      "(includes artifact downloads), *Verify* = `resolve -x` on the stored result, *Launch* = `bnd run` until the "
+      "Equinox console port accepts connections (headless, no UI). `FAIL` = resolve, verify or launch "
+      "failed, the stored `-runbundles` differ from the resolution (drift) or a `BundleException` was logged.\n")
 head = "| Package |"
 sep = "|---|"
 for p in PLATFORMS:
-    head += f" {p} verify cold | {p} verify warm | {p} launch |"
+    head += f" {p} resolve | {p} verify | {p} launch |"
     sep += "---:|---:|---:|"
 print(head)
 print(sep)
@@ -31,8 +31,9 @@ for pkg in sorted(rows):
         if r is None:
             line += " n/a | n/a | n/a |"
             continue
-        ok = r["verify_rc"] == 0 and r["verify_warm_rc"] == 0 and r["launch_rc"] == 0 and r["bundle_exceptions"] == 0
-        cells = [r["verify_cold_s"], r["verify_warm_s"], r["launch_s"]]
+        ok = (r["resolve_rc"] == 0 and r["drift"] == 0 and r["verify_rc"] == 0
+              and r["launch_rc"] == 0 and r["bundle_exceptions"] == 0)
+        cells = [r["resolve_s"], r["verify_s"], r["launch_s"]]
         for i, c in enumerate(cells):
             sums[p][i] += c
         line += "".join(f" {c}{'' if ok else ' FAIL'} |" for c in cells)

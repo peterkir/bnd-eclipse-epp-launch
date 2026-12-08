@@ -13,7 +13,7 @@ Date: 2026-12-07. One run per cell, wall clock in seconds, all artifacts already
 
 Definitions:
 
-* **Resolve**: `bnd.sh resolve resolve -W <os>/<pkg>.<os>.bndrun`
+* **Resolve**: `bnd.sh resolve resolve -W <os>/<pkg>.<os>.bndrun` (via `resolve.sh`)
 * **Verify**: `bnd.sh resolve resolve -x <os>/<pkg>.<os>.bndrun`
 * **Launch**: `bnd.sh run` with `eclipse.ignoreApp=true` and `osgi.console=<port>` until the
   Equinox console port accepts connections (framework started, bundles activated, no UI).

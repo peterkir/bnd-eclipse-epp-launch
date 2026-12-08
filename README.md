@@ -80,13 +80,22 @@ bnd needs Eclipse feature support for `-runrequires`, which is in bnd master aft
 ```bash
 export JAVA_HOME=/path/to/jdk-25              # optional; defaults to `java` on PATH
 export BND_JAR=/path/to/biz.aQute.bnd.jar     # or have a suitable `bnd` on the PATH
-cd eclipse.products/win32                     # or macosx / linux
+cd eclipse.products
 
-../../bnd.sh run java.win32.bndrun               # launch, uses the stored -runbundles
-../../bnd.sh resolve resolve -W java.win32.bndrun   # re-resolve and write -runbundles back
-../../bnd.sh resolve resolve -x java.win32.bndrun   # verify stored -runbundles match resolution
+../bnd.sh run win32/java.win32.bndrun               # launch, uses the stored -runbundles
+../bnd.sh resolve resolve -W win32/java.win32.bndrun   # re-resolve and write -runbundles back
+../bnd.sh resolve resolve -x win32/java.win32.bndrun   # verify stored -runbundles match resolution
 ```
 
+Run bnd from `eclipse.products` with the path of the launch file; bnd silently does nothing when started inside a platform folder.
+
+To re-resolve a whole platform and see time and drift against the stored `-runbundles` use the script (also used by CI):
+
+```bash
+./resolve.sh                      # all packages, platform of this machine, restores the files
+./resolve.sh win32 java php       # selected packages of a platform
+./resolve.sh -w linux             # keep the new -runbundles
+```n
 Pick the launch file of your platform (`.macosx`, `.win32` or `.linux`). A launch should show
 the usual workspace dialog with `~/eclipse-workspaces/bnd-standalone/<package>`
 as default workspace, so the packages do not share a workspace. `bnd run` stays in the

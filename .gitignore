@@ -16,3 +16,11 @@ Thumbs.db
 .classpath
 .project
 .settings/
+
+# Script output
+eclipse.products/*.log
+eclipse.products/resolve-result.tsv
+eclipse.products/*/resolve-*.log
+eclipse.products/*/resolve-*.drift
+eclipse.products/*/*.orig
+eclipse.products/*/_probe.*
