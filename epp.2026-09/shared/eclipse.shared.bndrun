@@ -27,6 +27,10 @@
 feature = bnd.identity;id=${1};type=org.eclipse.update.feature
 
 -runfw: org.eclipse.osgi
+
+# bnd's launcher does not start the Eclipse application; this runpath jar (Embedded-Activator)
+# hands it to the JVM main thread, see main-thread-bridge/src. Rebuild with build.sh.
+-runpath: ${.}/main-thread-bridge/main-thread-bridge.jar;version=file
 -runee: JavaSE-25
 
 # Root features that every EPP package installs. org.eclipse.justj.epp (the bundled

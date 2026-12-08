@@ -18,6 +18,7 @@ epp.2026-09/                one release
     platform.<os>.<arch>.bndrun  target platform (osgi.os/ws/arch, VM args), one per platform
     index/                  OSGi XML indexes of the p2 repositories (generated)
     regenerate-indexes.bndrun    rebuilds index/ from download.eclipse.org
+    main-thread-bridge/     runpath jar that lets bnd's launcher start the workbench (source + build.sh)
   <product>/                one folder per product (java, jee, ...), all platforms
     <product>.common.bndrun root features of the product (platform independent, not launchable)
     <product>.<os>.bndrun   launch file for macosx | win32 | linux: includes the common file and
@@ -133,6 +134,10 @@ run `./bnd.sh repo -w epp.<release>/shared/regenerate-indexes.bndrun list`, comp
 definitions of the new EPP repository with the feature lists, re-resolve every launch file
 (`./resolve.sh -w -r epp.<release> <os>` per platform), and add the release to the matrix in
 `.github/workflows/ci.yml`.
+
+### Why the main-thread bridge
+
+bnd's launcher only starts the bundles and then waits for a `Callable` service with `main.thread=true`. The Eclipse application (`org.eclipse.ui.ide.workbench`) is handed by `org.eclipse.equinox.app` to an `ApplicationLauncher` service that normally only `EclipseStarter` provides, so without it no window ever appears. `shared/main-thread-bridge` provides both services through an `Embedded-Activator` on the `-runpath` (`version=file` is needed for a file path) and runs the application on the JVM main thread. Rebuild the jar with `shared/main-thread-bridge/build.sh` after changing the source.
 
 ## Verified
 
