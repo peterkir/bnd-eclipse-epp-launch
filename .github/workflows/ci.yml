@@ -58,7 +58,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: logs-${{ matrix.package }}-${{ matrix.os }}
-          path: eclipse.products/*.log\n            eclipse.products/${{ matrix.os }}/resolve-*.log\n            eclipse.products/${{ matrix.os }}/resolve-*.drift
+          path: eclipse.products/*.log
+            eclipse.products/${{ matrix.os }}/resolve-*.log
+            eclipse.products/${{ matrix.os }}/resolve-*.drift
 
   summary:
     name: Timing overview
