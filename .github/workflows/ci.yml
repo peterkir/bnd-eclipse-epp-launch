@@ -11,12 +11,14 @@ permissions:
 
 jobs:
   measure:
-    name: ${{ matrix.package }} / ${{ matrix.os }}
+    name: ${{ matrix.release }} / ${{ matrix.package }} / ${{ matrix.os }}
     runs-on: ${{ fromJSON('{"linux":"ubuntu-latest","win32":"windows-latest","macosx":"macos-latest"}')[matrix.os] }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
+        # add a release folder here (and its products below) to cover it
+        release: [epp.2026-09]
         package: [java, jee, committers, cpp, dsl, rcp, modeling, php, embedcpp, scout]
         os: [linux, win32, macosx]
     steps:
@@ -34,22 +36,21 @@ jobs:
             https://bndtools.jfrog.io/artifactory/libs-snapshot-local/biz/aQute/bnd/biz.aQute.bnd/7.6.0-SNAPSHOT/biz.aQute.bnd-7.6.0-SNAPSHOT.jar
           echo "BND_JAR=$RUNNER_TEMP/bnd.jar" >> "$GITHUB_ENV"
 
-      - name: Verify resolution and measure launch
+      - name: Resolve, verify and measure launch
         shell: bash
-        working-directory: eclipse.products
-        run: bash ../.github/scripts/measure.sh "${{ matrix.package }}" "${{ matrix.os }}" "$RUNNER_TEMP/result-${{ matrix.package }}-${{ matrix.os }}.json"
+        run: bash .github/scripts/measure.sh "${{ matrix.release }}" "${{ matrix.package }}" "${{ matrix.os }}" "$RUNNER_TEMP/result.json"
 
       - name: Keep result
         if: always()
         shell: bash
         run: |
           mkdir -p results
-          cp "$RUNNER_TEMP"/result-*.json results/ 2>/dev/null || true
+          cp "$RUNNER_TEMP/result.json" results/ 2>/dev/null || true
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: result-${{ matrix.package }}-${{ matrix.os }}
+          name: result-${{ matrix.release }}-${{ matrix.package }}-${{ matrix.os }}
           path: results/*.json
           if-no-files-found: warn
 
@@ -57,10 +58,11 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: logs-${{ matrix.package }}-${{ matrix.os }}
-          path: eclipse.products/*.log
-            eclipse.products/${{ matrix.os }}/resolve-*.log
-            eclipse.products/${{ matrix.os }}/resolve-*.drift
+          name: logs-${{ matrix.release }}-${{ matrix.package }}-${{ matrix.os }}
+          path: |
+            ${{ matrix.release }}/*.log
+            ${{ matrix.release }}/${{ matrix.package }}/resolve-*.log
+            ${{ matrix.release }}/${{ matrix.package }}/resolve-*.drift
 
   summary:
     name: Timing overview
@@ -74,7 +76,7 @@ jobs:
         with:
           pattern: result-*
           path: results
-          merge-multiple: true
+          merge-multiple: false
 
       - name: Publish table in the job summary
         run: python3 .github/scripts/summary.py results | tee -a "$GITHUB_STEP_SUMMARY"

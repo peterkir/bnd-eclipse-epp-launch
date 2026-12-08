@@ -1,8 +1,10 @@
 .cache/
 cnf/cache/
-eclipse.products/bin/
-eclipse.products/generated/
-eclipse.products/src/
+epp.*/bin/
+epp.*/bin_test/
+epp.*/generated/
+epp.*/src/
+epp.*/test/
 *.lock
 
 # OS & editor files
@@ -18,9 +20,9 @@ Thumbs.db
 .settings/
 
 # Script output
-eclipse.products/*.log
-eclipse.products/resolve-result.tsv
-eclipse.products/*/resolve-*.log
-eclipse.products/*/resolve-*.drift
-eclipse.products/*/*.orig
-eclipse.products/*/_probe.*
+epp.*/*.log
+epp.*/resolve-result.tsv
+epp.*/*/resolve-*.log
+epp.*/*/resolve-*.drift
+epp.*/*/*.orig
+epp.*/*/_probe.*

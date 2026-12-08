@@ -1,0 +1,23 @@
+# Eclipse IDE for Java and DSL Developers (EPP 2026-09)
+-include: ${.}/../shared/eclipse.shared.bndrun
+
+dsl.features = \
+	org.eclipse.buildship,\
+	org.eclipse.emf.ecore.xcore.sdk,\
+	org.eclipse.emf.mwe2.language.sdk,\
+	org.eclipse.emf.sdk,\
+	org.eclipse.epp.package.dsl.feature,\
+	org.eclipse.lsp4j.sdk,\
+	org.eclipse.m2e.feature,\
+	org.eclipse.m2e.lemminx.feature,\
+	org.eclipse.m2e.logback.feature,\
+	org.eclipse.m2e.pde.feature,\
+	org.eclipse.sdk,\
+	org.eclipse.wst.xml_ui.feature,\
+	org.eclipse.xtext.sdk
+
+-runrequires.product: ${map;feature;${dsl.features}}
+
+-runproperties.product: \
+	eclipse.product=org.eclipse.epp.package.dsl.product,\
+	osgi.instance.area.default=${user.home}/eclipse-workspaces/bnd-standalone/epp.2026-09/dsl
