@@ -40,3 +40,9 @@ Notes:
 * The workbench UI was not started on win32 or linux.
 * WSL had no proxy access (HTTP 407), so the linux jars came from a Windows launch and the
   `.cache` directory was copied into the WSL repository copy.
+
+## CI measurements
+
+The CI workflow (`.github/workflows/ci.yml`) repeats the measurement on GitHub-hosted runners (linux, win32, macosx) for every release folder, product and platform: `resolve.sh` (resolve plus drift check against the stored `-runbundles`), `resolve -x` and a headless launch. The result table is published in the summary of each run. The tables above were measured locally and are not comparable with the runner numbers.
+
+Check a platform locally with `./resolve.sh [-r <release>] [os] [product...]`, see the README.
