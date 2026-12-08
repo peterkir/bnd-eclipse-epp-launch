@@ -1,4 +1,4 @@
--include: ${.}/committers.common.bndrun, ${.}/platform.linux.x86_64.bndrun
+-include: ${.}/../committers.common.bndrun, ${.}/platform.linux.x86_64.bndrun
 
 -runbundles: \
 	aQute.libg;version='[7.4.0,7.4.1)',\

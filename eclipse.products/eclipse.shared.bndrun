@@ -6,8 +6,8 @@
 # P2Repository plugin (see ../README.md) and point to download.eclipse.org for the content.
 
 -standalone: \
-	../index/simrel-2026-09.xml.gz;name=SimRel-2026-09;cache=${.}/../.cache/simrel-2026-09,\
-	../index/epp-2026-09.xml.gz;name=EPP-2026-09;cache=${.}/../.cache/epp-2026-09
+	${.}/../index/simrel-2026-09.xml.gz;name=SimRel-2026-09;cache=${.}/../.cache/simrel-2026-09,\
+	${.}/../index/epp-2026-09.xml.gz;name=EPP-2026-09;cache=${.}/../.cache/epp-2026-09
 
 # The platform (osgi.os/ws/arch, VM args) comes from platform.<os>.<arch>.bndrun, which the
 # <package>.<os>.bndrun launch files include next to <package>.common.bndrun.

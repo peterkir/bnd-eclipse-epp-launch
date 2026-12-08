@@ -1,4 +1,4 @@
--include: ${.}/jee.common.bndrun, ${.}/platform.win32.x86_64.bndrun
+-include: ${.}/../jee.common.bndrun, ${.}/platform.win32.x86_64.bndrun
 
 -runbundles: \
 	aQute.libg;version='[7.4.0,7.4.1)',\

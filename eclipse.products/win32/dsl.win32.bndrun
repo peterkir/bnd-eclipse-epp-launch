@@ -1,4 +1,4 @@
--include: ${.}/dsl.common.bndrun, ${.}/platform.win32.x86_64.bndrun
+-include: ${.}/../dsl.common.bndrun, ${.}/platform.win32.x86_64.bndrun
 
 -runbundles: \
 	aQute.libg;version='[7.4.0,7.4.1)',\

@@ -36,8 +36,8 @@ jobs:
 
       - name: Verify resolution and measure launch
         shell: bash
-        working-directory: eclipse.products
-        run: bash ../.github/scripts/measure.sh "${{ matrix.package }}" "${{ matrix.os }}" "$RUNNER_TEMP/result-${{ matrix.package }}-${{ matrix.os }}.json"
+        working-directory: eclipse.products/${{ matrix.os }}
+        run: bash ../../.github/scripts/measure.sh "${{ matrix.package }}" "${{ matrix.os }}" "$RUNNER_TEMP/result-${{ matrix.package }}-${{ matrix.os }}.json"
 
       - name: Keep result
         if: always()
@@ -58,7 +58,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: logs-${{ matrix.package }}-${{ matrix.os }}
-          path: eclipse.products/*.log
+          path: eclipse.products/${{ matrix.os }}/*.log
 
   summary:
     name: Timing overview

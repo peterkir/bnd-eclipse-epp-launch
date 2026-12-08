@@ -1,4 +1,4 @@
--include: ${.}/php.common.bndrun, ${.}/platform.macosx.aarch64.bndrun
+-include: ${.}/../php.common.bndrun, ${.}/platform.macosx.aarch64.bndrun
 
 -runbundles: \
 	bcpg;version='[1.85.0,1.85.1)',\

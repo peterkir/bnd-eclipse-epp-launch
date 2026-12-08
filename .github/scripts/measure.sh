@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Measures one launch file: cold verify (downloads), warm verify, headless launch.
 # usage: measure.sh <package> <macosx|win32|linux> <result.json>
-# Run in eclipse.products with JAVA_HOME and BND_JAR set. Fails on verify/launch errors.
+# Run in eclipse.products/<os> with JAVA_HOME and BND_JAR set. Fails on verify/launch errors.
 set -uo pipefail
 
 pkg=$1; os=$2; out=$3
@@ -10,16 +10,16 @@ PY=$(command -v python3 || command -v python)
 now() { date +%s%N; }
 secs() { awk -v a="$1" -v b="$2" 'BEGIN { printf "%.1f", (b - a) / 1e9 }'; }
 
-t0=$(now); ../bnd.sh resolve resolve -x "$f" > "verify-cold.log" 2>&1; rc_cold=$?; t1=$(now)
-../bnd.sh resolve resolve -x "$f" > "verify-warm.log" 2>&1; rc_warm=$?; t2=$(now)
+t0=$(now); ../../bnd.sh resolve resolve -x "$f" > "verify-cold.log" 2>&1; rc_cold=$?; t1=$(now)
+../../bnd.sh resolve resolve -x "$f" > "verify-warm.log" 2>&1; rc_warm=$?; t2=$(now)
 
 port=5601
 probe=_probe.$pkg.$os.bndrun
 printf -- '-include: ${.}/%s\n-runproperties.probe: eclipse.ignoreApp=true,osgi.console=127.0.0.1:%s,eclipse.consoleLog=true\n' "$f" "$port" > "$probe"
 t3=$(now)
-../bnd.sh run "$probe" < /dev/null > launch.log 2>&1 &
+../../bnd.sh run "$probe" < /dev/null > launch.log 2>&1 &
 bp=$!
-launch=$("$PY" ../.github/scripts/wait_port.py "$port" 300)
+launch=$("$PY" ../../.github/scripts/wait_port.py "$port" 300)
 rc_launch=$?
 t4=$(now)
 

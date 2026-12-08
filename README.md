@@ -12,19 +12,18 @@ cnf/build.bnd               empty bnd workspace marker, the bndruns do not use i
 index/                      OSGi XML indexes of the p2 repositories (generated)
 eclipse.products/
   eclipse.shared.bndrun     -standalone repositories, -runfw, VM args, common root features
-  platform.<os>.<arch>.bndrun  target platform (osgi.os/ws/arch, VM args):
-                            macosx.aarch64, win32.x86_64, linux.x86_64
   <package>.common.bndrun   root features of one package (platform independent, not launchable)
-  <package>.<os>.bndrun     launch file: includes <package>.common + platform file,
+  <os>/                     one folder per platform: macosx | win32 | linux
+    platform.<os>.<arch>.bndrun  target platform (osgi.os/ws/arch, VM args)
+    <package>.<os>.bndrun   launch file: includes ../<package>.common + platform file,
                             carries the platform specific resolved -runbundles
-                            (<os> = macosx | win32 | linux)
   regenerate-indexes.bndrun rebuilds index/ from download.eclipse.org
 ```
 
 ## Packages
 
-Every package has three launch files: `<package>.macosx.bndrun`, `<package>.win32.bndrun` and
-`<package>.linux.bndrun`.
+Every package has three launch files: `macosx/<package>.macosx.bndrun`,
+`win32/<package>.win32.bndrun` and `linux/<package>.linux.bndrun`.
 
 | Package | Product id | Root features |
 |---|---|---|
@@ -59,8 +58,8 @@ packages do.
 
 ```
 -standalone: \
-	../index/simrel-2026-09.xml.gz;name=SimRel-2026-09;cache=${.}/../.cache/simrel-2026-09,\
-	../index/epp-2026-09.xml.gz;name=EPP-2026-09;cache=${.}/../.cache/epp-2026-09
+	${.}/../index/simrel-2026-09.xml.gz;name=SimRel-2026-09;cache=${.}/../.cache/simrel-2026-09,\
+	${.}/../index/epp-2026-09.xml.gz;name=EPP-2026-09;cache=${.}/../.cache/epp-2026-09
 ```
 
 `Run.createRun` sees `-standalone`, ignores any surrounding workspace and builds a synthetic
@@ -81,11 +80,11 @@ bnd needs Eclipse feature support for `-runrequires`, which is in bnd master aft
 ```bash
 export JAVA_HOME=/path/to/jdk-25              # optional; defaults to `java` on PATH
 export BND_JAR=/path/to/biz.aQute.bnd.jar     # or have a suitable `bnd` on the PATH
-cd eclipse.products
+cd eclipse.products/win32                     # or macosx / linux
 
-../bnd.sh run java.win32.bndrun               # launch, uses the stored -runbundles
-../bnd.sh resolve resolve -W java.win32.bndrun   # re-resolve and write -runbundles back
-../bnd.sh resolve resolve -x java.win32.bndrun   # verify stored -runbundles match resolution
+../../bnd.sh run java.win32.bndrun               # launch, uses the stored -runbundles
+../../bnd.sh resolve resolve -W java.win32.bndrun   # re-resolve and write -runbundles back
+../../bnd.sh resolve resolve -x java.win32.bndrun   # verify stored -runbundles match resolution
 ```
 
 Pick the launch file of your platform (`.macosx`, `.win32` or `.linux`). A launch should show
@@ -96,10 +95,10 @@ foreground until the IDE is closed.
 ### Other platforms
 
 Platforms are suffixes of the launch files. A launch file only contains
-`-include: ${.}/<package>.common.bndrun, ${.}/platform.<os>.<arch>.bndrun` and the
+`-include: ${.}/../<package>.common.bndrun, ${.}/platform.<os>.<arch>.bndrun` and the
 platform specific `-runbundles`. For another platform (e.g. Intel macOS `macosx/cocoa/x86_64`)
-copy a `platform.*.bndrun`, set `osgi.os`/`osgi.ws`/`osgi.arch` (macOS needs
-`-XstartOnFirstThread`), create `<package>.<suffix>.bndrun` including it and resolve with `-W`.
+create a folder with a copy of a `platform.*.bndrun`, set `osgi.os`/`osgi.ws`/`osgi.arch` (macOS needs
+`-XstartOnFirstThread`), create `<package>.<suffix>.bndrun` there including it and resolve with `-W`.
 
 ### Another release
 
