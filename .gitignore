@@ -26,3 +26,4 @@ epp.*/*/resolve-*.log
 epp.*/*/resolve-*.drift
 epp.*/*/*.orig
 epp.*/*/_probe.*
+epp.2026-09/*/generated/
