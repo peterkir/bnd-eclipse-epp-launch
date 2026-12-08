@@ -27,3 +27,10 @@ epp.*/*/resolve-*.drift
 epp.*/*/*.orig
 epp.*/*/_probe.*
 epp.2026-09/*/generated/
+
+# Launch files generated from an installation
+installed/*/
+installed/bin/
+installed/src/
+installed/generated/
+!installed/applaunch/
