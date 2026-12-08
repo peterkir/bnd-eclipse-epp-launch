@@ -1,0 +1,7 @@
+# Linux x86_64 (gtk/x86_64) target platform.
+# Included by the <package>.linux.bndrun launch files.
+
+-runproperties.platform: \
+	osgi.os=linux,\
+	osgi.ws=gtk,\
+	osgi.arch=x86_64
