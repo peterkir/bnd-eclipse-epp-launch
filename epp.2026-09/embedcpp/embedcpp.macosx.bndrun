@@ -37,7 +37,7 @@
 	org.antlr.runtime;version='[3.5.3,3.5.4)',\
 	org.aopalliance;version='[1.0.0,1.0.1)',\
 	org.apache.ant;version='[1.10.17,1.10.18)',\
-	org.apache.aries.spifly.dynamic.bundle;version='[1.3.7,1.3.8)',\
+	org.apache.aries.spifly.dynamic.bundle;version='[1.3.7,1.3.8)';startlevel=3,\
 	org.apache.batik.constants;version='[1.19.0,1.19.1)',\
 	org.apache.batik.css;version='[1.19.0,1.19.1)',\
 	org.apache.batik.i18n;version='[1.19.0,1.19.1)',\
@@ -53,9 +53,8 @@
 	org.apache.felix.gogo.command;version='[1.1.2,1.1.3)',\
 	org.apache.felix.gogo.runtime;version='[1.1.6,1.1.7)',\
 	org.apache.felix.gogo.shell;version='[1.1.4,1.1.5)',\
-	org.apache.felix.scr;version='[2.2.18,2.2.19)',\
+	org.apache.felix.scr;version='[2.2.18,2.2.19)';startlevel=3,\
 	org.apache.httpcomponents.client5.httpclient5;version='[5.6.4,5.6.5)',\
-	org.apache.httpcomponents.client5.httpclient5-win;version='[5.2.3,5.2.4)',\
 	org.apache.httpcomponents.core5.httpcore5;version='[5.4.3,5.4.4)',\
 	org.apache.httpcomponents.core5.httpcore5-h2;version='[5.4.3,5.4.4)',\
 	org.apache.httpcomponents.httpclient;version='[4.5.14,4.5.15)',\
@@ -94,14 +93,8 @@
 	org.eclipse.cdt.codan.ui;version='[3.5.400,3.5.401)',\
 	org.eclipse.cdt.codan.ui.cxx;version='[3.7.300,3.7.301)',\
 	org.eclipse.cdt.core;version='[9.3.200,9.3.201)',\
-	org.eclipse.cdt.core.linux.aarch64;version='[12.6.0,12.6.1)',\
-	org.eclipse.cdt.core.linux.ppc64le;version='[12.6.0,12.6.1)',\
-	org.eclipse.cdt.core.linux.riscv64;version='[12.6.0,12.6.1)',\
-	org.eclipse.cdt.core.linux.x86_64;version='[12.6.0,12.6.1)',\
 	org.eclipse.cdt.core.macosx;version='[12.6.0,12.6.1)',\
 	org.eclipse.cdt.core.native;version='[6.6.200,6.6.201)',\
-	org.eclipse.cdt.core.win32.aarch64;version='[12.6.0,12.6.1)',\
-	org.eclipse.cdt.core.win32.x86_64;version='[12.6.0,12.6.1)',\
 	org.eclipse.cdt.debug.application;version='[12.6.0,12.6.1)',\
 	org.eclipse.cdt.debug.core;version='[9.0.300,9.0.301)',\
 	org.eclipse.cdt.debug.core.memory;version='[0.2.300,0.2.301)',\
@@ -202,9 +195,9 @@
 	org.eclipse.ecf.identity;version='[3.10.200,3.10.201)',\
 	org.eclipse.ecf.provider.filetransfer;version='[3.3.100,3.3.101)',\
 	org.eclipse.ecf.provider.filetransfer.httpclient5;version='[1.1.200,1.1.201)',\
-	org.eclipse.ecf.provider.filetransfer.httpclient5.win32;version='[1.1.200,1.1.201)',\
 	org.eclipse.ecf.provider.filetransfer.httpclientjava;version='[2.1.1,2.1.2)',\
 	org.eclipse.ecf.provider.jmdns;version='[4.4.0,4.4.1)',\
+	org.eclipse.egit;version='[7.8.0,7.8.1)',\
 	org.eclipse.egit.core;version='[7.8.0,7.8.1)',\
 	org.eclipse.egit.doc;version='[7.8.0,7.8.1)',\
 	org.eclipse.egit.github.core;version='[6.13.0,6.13.1)',\
@@ -259,10 +252,10 @@
 	org.eclipse.epp.package.embedcpp;version='[4.41.0,4.41.1)',\
 	org.eclipse.equinox.app;version='[1.7.600,1.7.601)',\
 	org.eclipse.equinox.bidi;version='[1.5.400,1.5.401)',\
-	org.eclipse.equinox.common;version='[3.21.0,3.21.1)',\
+	org.eclipse.equinox.common;version='[3.21.0,3.21.1)';startlevel=3,\
 	org.eclipse.equinox.concurrent;version='[1.3.500,1.3.501)',\
 	org.eclipse.equinox.console;version='[1.4.1100,1.4.1101)',\
-	org.eclipse.equinox.event;version='[1.7.300,1.7.301)',\
+	org.eclipse.equinox.event;version='[1.7.300,1.7.301)';startlevel=3,\
 	org.eclipse.equinox.frameworkadmin;version='[2.3.600,2.3.601)',\
 	org.eclipse.equinox.frameworkadmin.equinox;version='[1.3.400,1.3.401)',\
 	org.eclipse.equinox.http.jetty;version='[3.9.700,3.9.701)',\
@@ -308,7 +301,7 @@
 	org.eclipse.equinox.security;version='[1.4.700,1.4.701)',\
 	org.eclipse.equinox.security.macosx;version='[1.102.500,1.102.501)',\
 	org.eclipse.equinox.security.ui;version='[1.4.800,1.4.801)',\
-	org.eclipse.equinox.simpleconfigurator;version='[1.5.700,1.5.701)',\
+	org.eclipse.equinox.simpleconfigurator;version='[1.5.700,1.5.701)';startlevel=2,\
 	org.eclipse.equinox.simpleconfigurator.manipulator;version='[2.3.700,2.3.701)',\
 	org.eclipse.help;version='[3.11.200,3.11.201)',\
 	org.eclipse.help.base;version='[4.6.200,4.6.201)',\
@@ -459,6 +452,8 @@
 	org.eclipse.mylyn.wikitext.twiki;version='[4.12.0,4.12.1)',\
 	org.eclipse.mylyn.wikitext.twiki.ui;version='[4.12.0,4.12.1)',\
 	org.eclipse.mylyn.wikitext.ui;version='[4.12.0,4.12.1)',\
+	org.eclipse.nebula.cwt;version='[1.1.0,1.1.1)',\
+	org.eclipse.nebula.widgets.cdatetime;version='[1.5.0,1.5.1)',\
 	org.eclipse.nebula.widgets.tablecombo;version='[1.2.0,1.2.1)',\
 	org.eclipse.oomph.base;version='[1.18.0,1.18.1)',\
 	org.eclipse.oomph.base.edit;version='[1.18.0,1.18.1)',\
@@ -493,8 +488,10 @@
 	org.eclipse.orbit.xml-apis-ext;version='[1.0.0,1.0.1)',\
 	org.eclipse.osgi.compatibility.state;version='[1.3.0,1.3.1)',\
 	org.eclipse.osgi.util;version='[3.7.400,3.7.401)',\
+	org.eclipse.pde.runtime;version='[3.9.200,3.9.201)',\
 	org.eclipse.platform;version='[4.41.0,4.41.1)',\
 	org.eclipse.platform.doc.user;version='[4.41.0,4.41.1)',\
+	org.eclipse.rcp;version='[4.41.0,4.41.1)',\
 	org.eclipse.remote.core;version='[4.2.300,4.2.301)',\
 	org.eclipse.remote.doc.isv;version='[12.6.0,12.6.1)',\
 	org.eclipse.remote.jsch.core;version='[1.2.200,1.2.201)',\
@@ -504,7 +501,6 @@
 	org.eclipse.search.core;version='[3.16.700,3.16.701)',\
 	org.eclipse.swt;version='[3.135.0,3.135.1)',\
 	org.eclipse.swt.cocoa.macosx.aarch64;version='[3.135.0,3.135.1)',\
-	org.eclipse.swt.gtk.linux.aarch64;version='[3.135.0,3.135.1)',\
 	org.eclipse.swt.svg;version='[3.133.100,3.133.101)',\
 	org.eclipse.swtchart;version='[1.1.0,1.1.1)',\
 	org.eclipse.swtchart.extensions;version='[1.1.0,1.1.1)',\
@@ -661,4 +657,4 @@
 	org.tukaani.xz;version='[1.12.0,1.12.1)',\
 	org.yaml.snakeyaml;version='[2.6.0,2.6.1)',\
 	slf4j.api;version='[2.0.18,2.0.19)',\
-	slf4j.simple;version='[2.0.18,2.0.19)'
+	slf4j.simple;version='[2.0.18,2.0.19)';startlevel=3

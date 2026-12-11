@@ -2,7 +2,10 @@
 
 One `-standalone` bndrun per Eclipse IDE package and platform. Each bndrun resolves the
 package's root features with the OSGi resolver and launches the IDE on the local JVM through
-bnd's launcher, without an Eclipse installation.
+bnd's launcher, without an Eclipse installation. The launch behaves like the installed package:
+same bundles, start levels, `eclipse.ini` and `config.ini`, with bnd's launcher and
+[`org.bndtools.applaunch`](https://github.com/bndtools/bnd/tree/master/org.bndtools.applaunch) in place
+of the Equinox launcher.
 
 A *release* has its own folder (`epp.<release>`) and is self-contained, so several releases live
 side by side. Available: [`epp.2026-09`](epp.2026-09) (EPP
@@ -14,17 +17,23 @@ resolve.sh                  re-resolves a platform, reports time and drift (also
 cnf/build.bnd               empty bnd workspace marker, the bndruns do not use it
 epp.2026-09/                one release
   shared/                   everything the products of this release have in common
-    eclipse.shared.bndrun   -standalone repositories, -runfw, VM args, common root features
+    eclipse.shared.bndrun   -standalone repositories, -runfw, common root features, applaunch,
+                            start levels, extra bundles, EclipseStarter defaults
     platform.<os>.<arch>.bndrun  target platform (osgi.os/ws/arch, VM args), one per platform
     index/                  OSGi XML indexes of the p2 repositories (generated)
     regenerate-indexes.bndrun    rebuilds index/ from download.eclipse.org
-    main-thread-bridge/     runpath jar that lets bnd's launcher start the workbench (source + build.sh)
   <product>/                one folder per product (java, jee, ...), all platforms
-    <product>.common.bndrun root features of the product (platform independent, not launchable)
+    README.md               design (diagrams) and use of the product, including WSL Ubuntu/Debian
+    <product>.common.bndrun root features, eclipse.ini and config.ini of the product (not launchable)
     <product>.<os>.bndrun   launch file for macosx | win32 | linux: includes the common file and
                             ../shared/platform.<os>.<arch>.bndrun, carries the resolved -runbundles
+    workspace/              IDE workspace of the launches (not versioned)
+    generated/              install and configuration area of the launches (not versioned)
   .cache/                   downloaded bundles (not versioned)
 ```
+
+`org.bndtools.applaunch` (the Equinox launcher replacement) comes from Maven Central
+(`org.bndtools:org.bndtools.applaunch:7.5.0`) through a `BndPomRepository` in `eclipse.shared.bndrun`.
 
 ## Use in another workspace
 
@@ -41,16 +50,16 @@ Every product has three launch files: `<product>.macosx.bndrun`, `<product>.win3
 
 | Product | Package | Product id | Root features |
 |---|---|---|---|
-| `java` | Eclipse IDE for Java Developers | `org.eclipse.epp.package.java.product` | 18 + 10 |
-| `jee` | Eclipse IDE for Enterprise Java and Web Developers | `...jee.product` | 82 + 10 |
-| `committers` | Eclipse IDE for Eclipse Committers | `...committers.product` | 26 + 10 |
-| `cpp` | Eclipse IDE for C/C++ Developers | `...cpp.product` | 38 + 10 |
-| `dsl` | Eclipse IDE for Java and DSL Developers | `...dsl.product` | 13 + 10 |
-| `rcp` | Eclipse IDE for RCP and RAP Developers | `...rcp.product` | 29 + 10 |
-| `modeling` | Eclipse Modeling Tools | `...modeling.product` | 32 + 10 |
-| `php` | Eclipse IDE for PHP Developers | `...php.product` | 17 + 10 |
-| `embedcpp` | Eclipse IDE for Embedded C/C++ Developers | `...embedcpp.product` | 51 + 10 |
-| `scout` | Eclipse IDE for Scout Developers | `...scout.product` | 18 + 10 |
+| [`java`](epp.2026-09/java/README.md) | Eclipse IDE for Java Developers | `org.eclipse.epp.package.java.product` | 18 + 10 |
+| [`jee`](epp.2026-09/jee/README.md) | Eclipse IDE for Enterprise Java and Web Developers | `...jee.product` | 82 + 10 |
+| [`committers`](epp.2026-09/committers/README.md) | Eclipse IDE for Eclipse Committers | `...committers.product` | 26 + 10 |
+| [`cpp`](epp.2026-09/cpp/README.md) | Eclipse IDE for C/C++ Developers | `...cpp.product` | 38 + 10 |
+| [`dsl`](epp.2026-09/dsl/README.md) | Eclipse IDE for Java and DSL Developers | `...dsl.product` | 13 + 10 |
+| [`rcp`](epp.2026-09/rcp/README.md) | Eclipse IDE for RCP and RAP Developers | `...rcp.product` | 29 + 10 |
+| [`modeling`](epp.2026-09/modeling/README.md) | Eclipse Modeling Tools | `...modeling.product` | 32 + 10 |
+| [`php`](epp.2026-09/php/README.md) | Eclipse IDE for PHP Developers | `...php.product` | 17 + 10 |
+| [`embedcpp`](epp.2026-09/embedcpp/README.md) | Eclipse IDE for Embedded C/C++ Developers | `...embedcpp.product` | 51 + 10 |
+| [`scout`](epp.2026-09/scout/README.md) | Eclipse IDE for Scout Developers | `...scout.product` | 18 + 10 |
 
 The root features, product id, application (`org.eclipse.ui.ide.workbench`), JVM arguments
 and the Java 25 requirement come from the p2 metadata of
@@ -63,7 +72,8 @@ the launcher configuration. The 10 common root features are shared by all packag
 
 `committers`, `cpp`, `modeling`, `php`, `embedcpp` and `scout` also install the bundle
 `slf4j.simple` and set `-Dorg.slf4j.simpleLogger.defaultLogLevel=off`, as the installed
-packages do.
+packages do. `cpp` and `embedcpp` get the `--add-opens` VM arguments of
+`org.eclipse.linuxtools.docker.feature`.
 
 ## How the standalone mode is used
 
@@ -112,9 +122,9 @@ use the script (also used by CI):
 ./resolve.sh -r epp.2026-09 -w linux # keep the new -runbundles
 ```
 
-A launch should show the usual workspace dialog with
-`~/eclipse-workspaces/bnd-standalone/<release>/<product>` as default workspace, so products and
-releases do not share a workspace. `bnd run` stays in the foreground until the IDE is closed.
+A launch opens the IDE on its own workspace `<release>/<product>/workspace` (`osgi.instance.area`,
+ignored by git) without a workspace dialog, so products and releases do not share a workspace.
+`bnd run` stays in the foreground until the IDE is closed.
 
 ### Other platforms
 
@@ -135,11 +145,57 @@ definitions of the new EPP repository with the feature lists, re-resolve every l
 (`./resolve.sh -w -r epp.<release> <os>` per platform), and add the release to the matrix in
 `.github/workflows/ci.yml`.
 
-### Why the main-thread bridge
+### Launching like the installed packages
 
-bnd's launcher only starts the bundles and then waits for a `Callable` service with `main.thread=true`. The Eclipse application (`org.eclipse.ui.ide.workbench`) is handed by `org.eclipse.equinox.app` to an `ApplicationLauncher` service that normally only `EclipseStarter` provides, so without it no window ever appears. `shared/main-thread-bridge` provides both services through an `Embedded-Activator` on the `-runpath` (`version=file` is needed for a file path) and runs the application on the JVM main thread. Rebuild the jar with `shared/main-thread-bridge/build.sh` after changing the source.
+Every product recreates its installed package (`eclipse-<product>-2026-09-R`) with bnd's launcher and
+[`org.bndtools.applaunch`](https://github.com/bndtools/bnd/tree/master/org.bndtools.applaunch) in place
+of the Equinox launcher (`eclipse.exe`, `org.eclipse.equinox.launcher`, simpleconfigurator).
+`<product>.common.bndrun` includes `~../shared/eclipse.shared.bndrun`; the product README shows the
+design with diagrams (e.g. [`java`](epp.2026-09/java/README.md)).
 
+* **applaunch** (`org.bndtools:org.bndtools.applaunch:7.5.0` from Maven Central, cached in `~/.m2/repository`)
+  is added to the resolved `-runbundles` with start level 1. bnd's launcher only starts the bundles and waits for a
+  `main.thread` service; applaunch processes `-runprogramargs` like the Equinox launcher, provides the
+  `ApplicationLauncher` that `EclipseStarter` provides in an installation, and runs the workbench on the
+  JVM main thread.
+* **Bundles**: the feature resolve plus the bundles p2 installs through `p2.inf` or optional requirements
+  (`org.eclipse.pde.runtime`, `org.eclipse.cdt.core.<os>`, `org.eclipse.nebula.widgets.cdatetime`) and the
+  branding bundles `org.eclipse.egit` and `org.eclipse.rcp`. The `-runbundles+` decorator drops the
+  `org.eclipse.cdt.core` and SWT fragments of other platforms. For `java` the result has the same bundles and
+  versions as `bundles.info` of `eclipse-java-2026-09-R`, except the bundled JRE and the framework.
+* **Start levels**: `bundles.info` level + 1 for the bundles the installation starts early
+  (simpleconfigurator 2; logback, spifly, scr, equinox.common, equinox.event, slf4j.simple 3), the default
+  4 + 1 for the rest, framework start level 6 + 1. Level 1 belongs to applaunch, which has to see the
+  program arguments before the application container starts.
+* **eclipse.ini**: from the `toolingepp.package.<id>.ini.*` units of the EPP repository and the units that
+  add VM arguments (`org.eclipse.jdt.core`, `epp.package.common.feature`, `linuxtools.docker.feature`).
+  The VM arguments are `-runvm`; `-runprogramargs` carries what the native launcher passes to Java:
+  `-os/-ws/-arch`, `-product`, `-showsplash`, `--launcher.appendVmargs`, `-vmargs` and the VM arguments.
+* **config.ini**: `eclipse.application`, `eclipse.product`, `eclipse.buildId`, `osgi.bundles.defaultStartLevel`.
+  The workspace is `osgi.instance.area=<product>/workspace` instead of a dialog (as `-data` would set it).
+  `osgi.install.area` is `<product>/generated`, the configuration area (`-runstorage`, kept with `-runkeep`)
+  is `<product>/generated/configuration-<os>` (one per platform, so Windows and WSL can share a checkout),
+  as `eclipse/` and `eclipse/configuration` in the installation.
+* **EclipseStarter defaults**: `osgi.compatibility.bootdelegation=true`, without it
+  `org.eclipse.equinox.p2.repository` fails with `NoClassDefFoundError: org/xml/sax/SAXException`.
+* **Precedence**: by default an included file overwrites the properties of the including one; with the
+  [`~` prefix](https://bnd.bndtools.org/instructions/include.html#explanation-of--include-instruction) it
+  does not, so the product's `-runvm`/`-runprogramargs`/`-runproperties` win over `eclipse.shared.bndrun`.
 ## Verified
+
+With applaunch (current launch model), bnd 7.6.0-SNAPSHOT:
+
+* All 30 launch files pass `resolve resolve -x` (written fresh with `-W`).
+* Windows 11 x86_64, Temurin 25.0.3: every product (`<product>.win32.bndrun`) brought up its workbench
+  window `<product> - Eclipse IDE` within 21-92 s with no error or warning entries in the workspace log.
+* WSL 2 Ubuntu 24.04 (WSLg), Temurin 25.0.5.1, checkout under `/mnt/c`: `java` and `cpp` brought up their
+  workbench windows, no error entries. Debian 13: headless check of `java` (no GTK installed), 0
+  `BundleException`, every bundle `ACTIV`, `STRTD` or `RSLVD`.
+* macOS was not started.
+
+The results below up to "Timing" were measured with the earlier launch model (a main-thread bridge on
+the `-runpath` instead of applaunch, bnd's default start levels); the resolve and verify timings are
+unaffected by the launcher.
 
 macOS aarch64: every bndrun passed `resolve resolve -x` (exact match against stored
 `-runbundles`) and was started headless (`eclipse.ignoreApp=true`, Equinox/Gogo console `lb`) with
@@ -185,12 +241,15 @@ likely reason for the slower launches.
   `org.eclipse.jpt.jpa.eclipselink.feature` import `org.eclipse.datatools.*.feature` in version 2,
   SimRel provides 1.15.1. p2 accepts this, bnd's resolver treats the `<requires><import>` as
   mandatory and the resolve fails.
-* **`eclipse.platform` capability for all platforms** (`eclipse.shared.bndrun`). A
-  feature may `<requires>` the fragments of every platform (the terminal feature requires
-  `org.eclipse.cdt.core.<os>.<arch>`), which the resolver treats as mandatory. The system therefore
-  offers all platforms; the members of a feature are still selected by `osgi.os/ws/arch`.
-  As a result a few fragments of other platforms are installed (`org.eclipse.cdt.core.linux.*`,
-  `...win32.*`, `org.eclipse.ecf.provider.filetransfer.httpclient5.win32`). They are harmless.
+* **`eclipse.platform` capability for all platforms, for the resolver only** (`-runprovidedcapabilities`
+  in `eclipse.shared.bndrun`). A feature may `<requires>` the fragments of every platform (the terminal
+  feature requires `org.eclipse.cdt.core.<os>.<arch>`, other features the SWT fragments), which the
+  resolver treats as mandatory, so the resolver must see all platforms; the members of a feature are
+  still selected by `osgi.os/ws/arch`. With `-runsystemcapabilities` the capability was also given to
+  Equinox, which then resolved the fragments of all platforms: `cpp` and `scout` loaded the SWT cocoa
+  fragment on Windows (`UnsatisfiedLinkError: no swt-cocoa`). The `-runbundles+` decorator drops the
+  `org.eclipse.cdt.core` and SWT fragments of other platforms and, outside Windows,
+  `org.eclipse.ecf.provider.filetransfer.httpclient5.win32` (`platform.foreign` in the platform files).
 * **Index based `-standalone` instead of p2 repositories.** With `P2Repository`, bundles that share
   id and version with a feature (`org.eclipse.jgit.ssh.apache`, `org.eclipse.jgit.http.apache`,
   `org.eclipse.jgit.gpg.bc`) are lost: `P2Indexer.versions()` returns no version, the launcher

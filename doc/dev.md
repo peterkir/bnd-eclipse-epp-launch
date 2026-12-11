@@ -109,3 +109,55 @@ no window appears. This is not a bnd or applaunch problem, the installation itse
 
 The next step is to resolve the installation's bundles with a consistent ASM, e.g. by the feature based
 approach (here, with the Bndtools and PDE features added) instead of `bundles.info`.
+
+### 2026-09: feature based launch with applaunch
+
+`eclipse-java-2026-09-R` has one ASM (9.10.1), so the problem above is gone. Instead of generating a
+bndrun from `bundles.info`, `epp.2026-09/java` launches like the installation with applaunch (see README,
+"Launching like the installed packages"); afterwards all products were switched to it and the main-thread
+bridge was removed. Compared with
+`bundles.info` of the installation, the feature based `-runbundles` lacked `org.eclipse.pde.runtime`
+(optional requirement in the `p2.inf` of `epp.package.common.feature`), `org.eclipse.cdt.core.win32`
+(`p2.inf` of the terminal connectors), `org.eclipse.nebula.cwt`/`widgets.cdatetime` (optional
+`Require-Bundle` of `emf.edit.ui`) and `org.eclipse.egit`/`org.eclipse.rcp` (bundles named like their
+feature), and had the `org.eclipse.cdt.core` fragments of other platforms. After the change both sides
+have the same bundles and versions, except the JRE bundles and the framework.
+
+Findings while making the launch behave like `eclipse.exe`:
+
+* `-include` lets the included file overwrite the properties of the including one, the product's
+  `-runvm` was silently replaced by the shared one. `-include: ~<file>` keeps the including file's
+  properties (`Processor.doIncludeFile` with `overwrite=false`, no namespaced copy), so every product
+  includes `~eclipse.shared.bndrun`.
+* `EclipseStarter` enables `osgi.compatibility.bootdelegation`; started by bnd, Equinox does not, and p2
+  cannot load `org.xml.sax`.
+* Without `osgi.install.area` Equinox uses the folder of the framework jar in `.cache`, and Oomph writes
+  a `configuration` folder relative to it into the product folder.
+* `resolve -W` merges changed entries at the end of `-runbundles` while `resolve -x` compares the order;
+  after a change of the `-runbundles+` decorator, empty `-runbundles` and write it again.
+### eclipse.ini and config.ini of the other packages
+
+There is no installation of the other packages on this machine; their `eclipse.ini` and `config.ini` come
+from the p2 metadata. In `https://download.eclipse.org/technology/epp/packages/2026-09/202609031000/content.xml.xz`
+the units `toolingepp.package.<id>.ini.<ws>.<os>.<arch>` (`addJvmArg`, `addProgramArg`) and
+`...config...` (`setProgramProperty`) are the same for all packages except `-Dorg.slf4j.simpleLogger.defaultLogLevel=off`
+(committers, cpp, embedcpp, modeling, php, scout) and the missing `eclipse.product` of embedcpp. The
+tooling units `tooling<ws>.<os>.<arch><bundle>` carry the start levels (also for `slf4j.simple`). In the
+SimRel `content.xml.xz` the units with launcher touchpoints are `org.eclipse.jdt.core` (`CompileCommand`,
+all packages), `org.eclipse.linuxtools.docker.feature` (`--add-opens`, cpp and embedcpp),
+`configure.logback.classic` (start level 2), `org.eclipse.mat.dtfj` and `org.eclipse.equinox.weaving.*`
+(in no package).
+### applaunch from Maven Central
+
+`org.bndtools.applaunch` was first a jar built from bnd master and copied into `shared/applaunch`. It now comes from
+Maven Central (`org.bndtools:org.bndtools.applaunch:7.5.0`, same classes as the snapshot) through a
+`BndPomRepository` with `revision=<GAV>`. Findings:
+
+* `-standalone` copies only `-plugin.*` keys raw into the synthetic workspace: macros such as `${.}` or a
+  version property are evaluated there, not in the bndrun. The plugin therefore has the version written out and
+  `location=.cache/pom-MavenCentral.xml`, which is relative to the folder bnd runs in (the release folder);
+  without `location` the index lands in `<release>/cnf/cache`.
+* The bundle version is `7.5.0.202611121014`; `version='[7.5.0,7.5.0]'` in `-runbundles` does not match it and
+  the launcher silently starts without applaunch (no window). `[7.5.0,7.5.1)` matches.
+* Several bnd processes started at the same time on a fresh checkout create `.cache/pom-MavenCentral.xml`
+  concurrently; the first resolve of one of them may fail (`Failed to resolve`). A second run passes.
