@@ -109,16 +109,17 @@ touchpoints of the installed units that add VM arguments:
 
 | Source | VM arguments |
 |---|---|
-| `org.eclipse.jdt.core` | `-XX:CompileCommand=quiet`, `-XX:CompileCommand=exclude ...ASTRewriteAnalyzer::getExtendedRange` (`vmargs.common`) |
-| `org.eclipse.epp.package.common.feature` | `-Dorg.eclipse.ecf.provider.filetransfer.excludeContributors=...httpclientjava` (`vmargs.common`) |
-| `toolingepp.package.jee.ini.*` | `-Dosgi.requiredJavaVersion=25` ... `--add-modules=ALL-SYSTEM` |
+| `org.eclipse.jdt.core` | `-XX:CompileCommand=quiet`, `-XX:CompileCommand=exclude org.eclipse.jdt.internal.core.dom.rewrite.ASTRewriteAnalyzer::getExtendedRange` (`vmargs.common`) |
+| `org.eclipse.epp.package.common.feature` | `-Dorg.eclipse.ecf.provider.filetransfer.excludeContributors=org.eclipse.ecf.provider.filetransfer.httpclientjava` (`vmargs.common`) |
+| `toolingepp.package.jee.ini.*` | `-Dosgi.requiredJavaVersion=25`, `-Dosgi.instance.area.default=@user.home/eclipse-workspace`, `-Dosgi.dataAreaRequiresExplicitInit=true`, `-Dorg.eclipse.swt.graphics.Resource.reportNonDisposed=true`, `-Declipse.e4.inject.javax.warning=false`, `-Dsun.java.command=Eclipse`, `-Declipse.platform.mergeTrust=true`, `-XX:+UseG1GC`, `-XX:+UseStringDeduplication`, `--add-modules=ALL-SYSTEM` |
 
 `config.ini` contributes `eclipse.application`, `eclipse.buildId`,
 `eclipse.product`, `osgi.bundles.defaultStartLevel`. The workspace is not chosen in a dialog:
 `osgi.instance.area=${.}/workspace` in `-runproperties` sets it to `jee/workspace`, as `-data` would, so every
 product has its own workspace next to its launch files, ignored by git.
 
-* `org.eclipse.jpt.jpa.feature` and `org.eclipse.jpt.jpa.eclipselink.feature` (Dali JPA tools) are left out: they import `org.eclipse.datatools.*.feature` version 2, SimRel only has 1.15.1. p2 tolerates this, the bnd resolver does not.
+* `org.eclipse.jpt.jpa.feature` is left out: Dali JPA tools: the feature.xml imports org.eclipse.datatools.*.feature version 2, SimRel only has 1.15.x. p2 tolerates this, bnd treats it as mandatory.
+* `org.eclipse.jpt.jpa.eclipselink.feature` is left out: see org.eclipse.jpt.jpa.feature.
 
 ### Start levels
 
@@ -148,8 +149,8 @@ of every platform; Equinox only sees the platform of the launch file.
 | `org.eclipse.nebula.widgets.cdatetime`, `org.eclipse.nebula.cwt` | optional `Require-Bundle` of `org.eclipse.emf.edit.ui` |
 | `org.eclipse.egit`, `org.eclipse.rcp` | branding bundles with the id of their feature |
 
-The bundle list was not compared with an installation of `eclipse-jee-2026-09-R`; the same rules gave an exact
-match for `java` (see [`../java/README.md`](../java/README.md)).
+The bundle list was not compared with an installation of `eclipse-jee-2026-09-R`; for `java` 2026-09 the same
+rules gave exactly the bundles and versions of its `bundles.info`.
 
 ### Root features
 
@@ -195,8 +196,8 @@ The 82 product features of `jee.common.bndrun`, plus the 10 common features of
 * `org.eclipse.datatools.sqltools.doc.user`
 * `org.eclipse.eclemma.feature`
 * `org.eclipse.epp.package.jee.feature`
-* `org.eclipse.jdt.bcoview.feature`
 * `org.eclipse.jdt`
+* `org.eclipse.jdt.bcoview.feature`
 * `org.eclipse.jpt.common.eclipselink.feature`
 * `org.eclipse.jpt.common.feature`
 * `org.eclipse.jpt.jaxb.eclipselink.feature`
@@ -305,7 +306,7 @@ With `-runtrace: true` the launcher prints a bundle table (`Id Levl State`); eve
 
 ## Verified on Windows
 
-Windows 11 x86_64, Temurin 25.0.3, bnd 7.6.0-SNAPSHOT: `jee.win32.bndrun` brought up the workbench window `jee - Eclipse IDE` after 77 s (fixed workspace, no dialog), no error or warning entries in the workspace log; `resolve resolve -x` passes for win32, linux and macosx. macOS was not started.
+Windows 11 x86_64, Temurin 25.0.3, bnd 7.6.0-SNAPSHOT: `jee.win32.bndrun` brought up the workbench window after 77 s with no error or warning entries in the workspace log; `resolve resolve -x` passes for win32, linux and macosx. macOS was not started.
 
 ## Use in WSL (Ubuntu, Debian)
 
@@ -385,7 +386,9 @@ Without WSLg or in scripts use `xvfb-run -a bash ../bnd.sh run ...` or the headl
 bnd and Eclipse use `https_proxy`/`http_proxy` only partly. Behind a proxy that requires authentication
 (HTTP `407`), downloads from WSL fail:
 
-* Fill the bundle cache on Windows (one `bnd run` or `resolve` there) and launch from `/mnt/c`, or copy
+* Fill the bundle cache on Windows and launch from `/mnt/c`, or copy the cache. A Windows launch only downloads
+  the Windows fragments; `bash ../bnd.sh resolve resolve -f jee/jee.linux.bndrun` on Windows also downloads
+  the Linux ones (it prints errors for the features, which can be ignored). Then copy
   `epp.2026-09/.cache` into the ext4 checkout.
 * Download the JDK and `biz.aQute.bnd.jar` on Windows and copy them, e.g. from `/mnt/c/Users/<user>/Downloads`;
   copy `org/bndtools/org.bndtools.applaunch/7.5.0` from the Windows `~/.m2/repository` as well.
@@ -402,7 +405,7 @@ On Windows 11 with WSL 2 and the Windows checkout under `/mnt/c`, Temurin 25.0.5
 * Debian 13: headless check of `java.linux.bndrun` without GTK (the package sources were not reachable
   through the proxy): 0 `BundleException`, every bundle `ACTIV`, `STRTD` or `RSLVD`. The workbench was not started.
 
-`jee.linux.bndrun` was not started in WSL; it uses the same shared and platform files.
+The other products use the same shared and platform files; they were not started in WSL.
 
 ## Troubleshooting
 
@@ -414,5 +417,6 @@ On Windows 11 with WSL 2 and the Windows checkout under `/mnt/c`, Temurin 25.0.5
 | `posix_spawn` failures | `lib/jspawnhelper` of the JDK is not executable; `bnd.sh` falls back to `FORK` |
 | No window on Linux | GTK 3 missing (`libgtk-3-0t64`) or no display (`DISPLAY`/`WAYLAND_DISPLAY`); in WSL check `wsl --version` for WSLg |
 | `NoClassDefFoundError: org/xml/sax/SAXException` in p2 | `osgi.compatibility.bootdelegation=true` is missing (set in `eclipse.shared.bndrun`) |
+| `NoClassDefFoundError: org/eclipse/swt/SWTError` after a launch that reported missing bundle files | the failed launch left a framework storage without those bundles; delete `generated/configuration-<os>` and launch again |
 | Changed `-runvm`/`-runproperties` in the product have no effect | an include without `~` overwrote them; keep `-include: ~...` |
 | Bundles that are no longer in `-runbundles` are still installed, stale state after a bundle change | delete `generated/configuration-<os>` (the equivalent of `-clean`); with `-runkeep` the launcher of bnd does not uninstall bundles of an earlier launch |

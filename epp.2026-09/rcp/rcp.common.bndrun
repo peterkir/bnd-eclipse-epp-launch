@@ -1,6 +1,7 @@
-# Eclipse IDE for RCP and RAP Developers (EPP 2026-09)
+# Eclipse for RCP and RAP Developers (EPP 2026-09)
 # Recreates the installed package eclipse-rcp-2026-09-R: same bundles, start levels, eclipse.ini and
 # config.ini; bnd's launcher and org.bndtools.applaunch stand in for the Equinox launcher.
+# Generated from the p2 metadata of the EPP and SimRel repositories (skill add-eclipse-epp-release).
 # ~ keeps the values of this file over the ones of eclipse.shared.bndrun.
 -include: ~${.}/../shared/eclipse.shared.bndrun
 
@@ -10,8 +11,8 @@ rcp.features = \
 	org.eclipse.eclemma.feature,\
 	org.eclipse.egit.gitflow.feature,\
 	org.eclipse.epp.package.rcp.feature,\
-	org.eclipse.jdt.bcoview.feature,\
 	org.eclipse.jdt,\
+	org.eclipse.jdt.bcoview.feature,\
 	org.eclipse.m2e.feature,\
 	org.eclipse.m2e.lemminx.feature,\
 	org.eclipse.m2e.logback.feature,\
@@ -38,8 +39,7 @@ rcp.features = \
 -runrequires.product: \
 	${map;feature;${rcp.features}}
 
-# eclipse.ini: the VM arguments after -vmargs (vmargs.common: org.eclipse.jdt.core and
-# org.eclipse.epp.package.common.feature).
+# eclipse.ini: the VM arguments after -vmargs (vmargs.common: added by units of every package).
 -runvm: \
 	${vmargs.common},\
 	-Dosgi.requiredJavaVersion=25,\

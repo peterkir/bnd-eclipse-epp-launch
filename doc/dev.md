@@ -161,3 +161,27 @@ Maven Central (`org.bndtools:org.bndtools.applaunch:7.5.0`, same classes as the 
   the launcher silently starts without applaunch (no window). `[7.5.0,7.5.1)` matches.
 * Several bnd processes started at the same time on a fresh checkout create `.cache/pom-MavenCentral.xml`
   concurrently; the first resolve of one of them may fail (`Failed to resolve`). A second run passes.
+
+## Adding a release from the p2 metadata (2026-12)
+
+`epp.2026-12` was created with the skill `.github/skills/add-eclipse-epp-release` instead of by hand.
+
+* **EPP repository alone is not enough, an installed product is not needed.** The EPP repository
+  (`technology/epp/packages/2026-12/202612031000`) has 92 artifacts: the `org.eclipse.epp.package.*`
+  features and branding bundles and the native launchers. Its metadata has everything else an installation
+  has: the product IUs `epp.package.<id>` (root features, `slf4j.simple`, `osgi.ee` JavaSE 25) and the
+  tooling units with `eclipse.ini`/`config.ini` and start levels. The bundles come from SimRel; the SimRel
+  composite `releases/<release>` lists the EPP repository as a child.
+* **2026-12 compared with 2026-09:** the same ten packages with the same root features. New in every
+  `eclipse.ini`: `--enable-native-access=ALL-UNNAMED`; `eclipse.buildId` 4.42.0.20261203-0334. Java stays 25.
+  `org.apache.aries.spifly.dynamic.bundle` is no longer part of the packages.
+* **VM arguments of other units.** p2 runs the touchpoints of every installed unit, also of bundles only
+  pulled in by dependencies (`org.eclipse.jdt.core` in `php`). The generator therefore takes feature groups from
+  the feature closure and bundles from the resolved launch files: it runs once before and once after the
+  resolve (VM arguments do not change the resolve).
+* **Regenerating 2026-09 with the generator** changed only comments, the order of the feature lists and the
+  split of `vmargs.common`; all win32 launch files still pass `resolve -x`.
+* **Index generation** takes about 2 minutes: the P2Repository plugin reads the p2 metadata, not the jars.
+* **Flaky parallel resolves.** With three bnd processes resolving the same release at the same time,
+  `committers` (linux) and `java` (win32) failed once each with a uses constraint violation; reruns passed
+  (three in a row for `java`). The skill resolves one platform after the other.

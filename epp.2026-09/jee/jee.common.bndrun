@@ -1,13 +1,13 @@
 # Eclipse IDE for Enterprise Java and Web Developers (EPP 2026-09)
 # Recreates the installed package eclipse-jee-2026-09-R: same bundles, start levels, eclipse.ini and
 # config.ini; bnd's launcher and org.bndtools.applaunch stand in for the Equinox launcher.
+# Generated from the p2 metadata of the EPP and SimRel repositories (skill add-eclipse-epp-release).
 # ~ keeps the values of this file over the ones of eclipse.shared.bndrun.
 -include: ~${.}/../shared/eclipse.shared.bndrun
 
-# Left out of the EPP root list: org.eclipse.jpt.jpa.feature and
-# org.eclipse.jpt.jpa.eclipselink.feature (Dali JPA tools). Their feature.xml imports
-# org.eclipse.datatools.*.feature version 2, SimRel only has 1.15.1, which p2 tolerates but
-# bnd's resolver treats as a mandatory requirement, so the resolve would fail.
+# Root features of the package that are left out:
+# - org.eclipse.jpt.jpa.feature: Dali JPA tools: the feature.xml imports org.eclipse.datatools.*.feature version 2, SimRel only has 1.15.x. p2 tolerates this, bnd treats it as mandatory
+# - org.eclipse.jpt.jpa.eclipselink.feature: see org.eclipse.jpt.jpa.feature
 jee.features = \
 	org.eclipse.buildship,\
 	org.eclipse.datatools.common.doc.user,\
@@ -48,8 +48,8 @@ jee.features = \
 	org.eclipse.datatools.sqltools.doc.user,\
 	org.eclipse.eclemma.feature,\
 	org.eclipse.epp.package.jee.feature,\
-	org.eclipse.jdt.bcoview.feature,\
 	org.eclipse.jdt,\
+	org.eclipse.jdt.bcoview.feature,\
 	org.eclipse.jpt.common.eclipselink.feature,\
 	org.eclipse.jpt.common.feature,\
 	org.eclipse.jpt.jaxb.eclipselink.feature,\
@@ -95,8 +95,7 @@ jee.features = \
 -runrequires.product: \
 	${map;feature;${jee.features}}
 
-# eclipse.ini: the VM arguments after -vmargs (vmargs.common: org.eclipse.jdt.core and
-# org.eclipse.epp.package.common.feature).
+# eclipse.ini: the VM arguments after -vmargs (vmargs.common: added by units of every package).
 -runvm: \
 	${vmargs.common},\
 	-Dosgi.requiredJavaVersion=25,\
