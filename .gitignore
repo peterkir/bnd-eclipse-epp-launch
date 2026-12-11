@@ -27,6 +27,8 @@ epp.*/*/resolve-*.drift
 epp.*/*/*.orig
 epp.*/*/_probe.*
 epp.2026-09/*/generated/
+# IDE workspaces of the launches
+epp.*/*/workspace/
 
 # Launch files generated from an installation
 installed/*/

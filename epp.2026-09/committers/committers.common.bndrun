@@ -1,5 +1,8 @@
 # Eclipse IDE for Eclipse Committers (EPP 2026-09)
--include: ${.}/../shared/eclipse.shared.bndrun
+# Recreates the installed package eclipse-committers-2026-09-R: same bundles, start levels, eclipse.ini and
+# config.ini; bnd's launcher and org.bndtools.applaunch stand in for the Equinox launcher.
+# ~ keeps the values of this file over the ones of eclipse.shared.bndrun.
+-include: ~${.}/../shared/eclipse.shared.bndrun
 
 committers.features = \
 	org.eclipse.buildship,\
@@ -33,9 +36,48 @@ committers.features = \
 	${map;feature;${committers.features}},\
 	bnd.identity;id=slf4j.simple
 
--runvm.product: \
-	-Dorg.slf4j.simpleLogger.defaultLogLevel=off
+# eclipse.ini: the VM arguments after -vmargs (vmargs.common: org.eclipse.jdt.core and
+# org.eclipse.epp.package.common.feature).
+# slf4j.simpleLogger: the package installs slf4j.simple and silences it
+-runvm: \
+	${vmargs.common},\
+	-Dosgi.requiredJavaVersion=25,\
+	-Dosgi.instance.area.default=@user.home/eclipse-workspace,\
+	-Dosgi.dataAreaRequiresExplicitInit=true,\
+	-Dorg.eclipse.swt.graphics.Resource.reportNonDisposed=true,\
+	-Declipse.e4.inject.javax.warning=false,\
+	-Dorg.slf4j.simpleLogger.defaultLogLevel=off,\
+	-Dsun.java.command=Eclipse,\
+	-Declipse.platform.mergeTrust=true,\
+	-XX:+UseG1GC,\
+	-XX:+UseStringDeduplication,\
+	--add-modules=ALL-SYSTEM
 
--runproperties.product: \
+# eclipse.ini: the arguments the Equinox launcher hands to Java. Left out is what only the
+# native launcher reads (-startup, --launcher.library, --launcher.defaultAction) and -vm,
+# the product runs on the JVM bnd is started with.
+-runprogramargs: \
+	${launcher.args},\
+	-product, org.eclipse.epp.package.committers.product,\
+	-showsplash, org.eclipse.epp.package.common,\
+	--launcher.appendVmargs,\
+	-vmargs, ${-runvm}${if;${def;-runvm.platform};,${-runvm.platform}}
+
+# config.ini. Left out: osgi.bundles, osgi.framework, osgi.framework.extensions and the
+# simpleconfigurator url (bnd installs the bundles), eclipse.p2.* (there is no p2 profile) and
+# osgi.splashPath (no splash screen). osgi.install.area is set by the native launcher to the
+# installation folder. osgi.instance.area is the workspace of this launch (as -data would set it):
+# <product>/workspace, ignored by git, so no workspace dialog appears.
+-runproperties: \
+	eclipse.application=org.eclipse.ui.ide.workbench,\
+	eclipse.buildId=4.41.0.20260903-0719,\
 	eclipse.product=org.eclipse.epp.package.committers.product,\
-	osgi.instance.area.default=${user.home}/eclipse-workspaces/bnd-standalone/epp.2026-09/committers
+	osgi.bundles.defaultStartLevel=4,\
+	osgi.install.area=${.}/generated,\
+	osgi.instance.area=${.}/workspace
+
+# The configuration area of the installation (bnd's framework storage) below the install area,
+# kept between launches like the configuration folder of the installation. One per platform, so a
+# Windows and a WSL launch from the same checkout do not share it.
+-runstorage: ${.}/generated/configuration-${platform.os}
+-runkeep: true
