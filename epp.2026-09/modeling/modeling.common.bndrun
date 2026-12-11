@@ -1,15 +1,16 @@
 # Eclipse Modeling Tools (EPP 2026-09)
 # Recreates the installed package eclipse-modeling-2026-09-R: same bundles, start levels, eclipse.ini and
 # config.ini; bnd's launcher and org.bndtools.applaunch stand in for the Equinox launcher.
+# Generated from the p2 metadata of the EPP and SimRel repositories (skill add-eclipse-epp-release).
 # ~ keeps the values of this file over the ones of eclipse.shared.bndrun.
 -include: ~${.}/../shared/eclipse.shared.bndrun
 
 modeling.features = \
 	org.eclipse.e4.core.tools.feature,\
 	org.eclipse.emf.cdo.sdk,\
+	org.eclipse.emf.compare,\
 	org.eclipse.emf.compare.diagram.sirius,\
 	org.eclipse.emf.compare.egit,\
-	org.eclipse.emf.compare,\
 	org.eclipse.emf.compare.ide.ui,\
 	org.eclipse.emf.ecoretools.design,\
 	org.eclipse.emf.parsley.sdk,\
@@ -19,8 +20,8 @@ modeling.features = \
 	org.eclipse.epp.package.modeling.feature,\
 	org.eclipse.gef.sdk,\
 	org.eclipse.gmf.runtime.sdk,\
-	org.eclipse.jdt.bcoview.feature,\
 	org.eclipse.jdt,\
+	org.eclipse.jdt.bcoview.feature,\
 	org.eclipse.mylyn.commons.activity.feature,\
 	org.eclipse.mylyn.egit.feature,\
 	org.eclipse.mylyn.git.feature,\
@@ -42,9 +43,7 @@ modeling.features = \
 	${map;feature;${modeling.features}},\
 	bnd.identity;id=slf4j.simple
 
-# eclipse.ini: the VM arguments after -vmargs (vmargs.common: org.eclipse.jdt.core and
-# org.eclipse.epp.package.common.feature).
-# slf4j.simpleLogger: the package installs slf4j.simple and silences it
+# eclipse.ini: the VM arguments after -vmargs (vmargs.common: added by units of every package).
 -runvm: \
 	${vmargs.common},\
 	-Dosgi.requiredJavaVersion=25,\
