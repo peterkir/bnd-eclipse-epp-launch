@@ -8,14 +8,23 @@ same bundles, start levels, `eclipse.ini` and `config.ini`, with bnd's launcher 
 of the Equinox launcher.
 
 A *release* has its own folder (`epp.<release>`) and is self-contained, so several releases live
-side by side. Available: [`epp.2026-09`](epp.2026-09) (EPP
-[2026-09](https://www.eclipse.org/downloads/packages/release/2026-09/r), Eclipse platform 4.41).
+side by side. Available:
+
+| Release | EPP / SimRel | Eclipse platform | Java |
+|---|---|---|---|
+| [`epp.2026-12`](epp.2026-12) | [2026-12](https://www.eclipse.org/downloads/packages/release/2026-12/r) | 4.42 | 25 |
+| [`epp.2026-09`](epp.2026-09) | [2026-09](https://www.eclipse.org/downloads/packages/release/2026-09/r) | 4.41 | 25 |
+
+A new release is added with the skill
+[`add-eclipse-epp-release`](.github/skills/add-eclipse-epp-release/SKILL.md) (see "Another release").
 
 ```
 bnd.sh                      bnd wrapper that lifts the JDK XML entity limits
 resolve.sh                  re-resolves a platform, reports time and drift (also used by CI)
 cnf/build.bnd               empty bnd workspace marker, the bndruns do not use it
-epp.2026-09/                one release
+epp.2026-12/                one release (the same layout for every release)
+  metadata.json             what the add-eclipse-epp-release skill read from the p2 metadata
+  verified.json             what was verified, shown in the product READMEs (optional)
   shared/                   everything the products of this release have in common
     eclipse.shared.bndrun   -standalone repositories, -runfw, common root features, applaunch,
                             start levels, extra bundles, EclipseStarter defaults
@@ -43,27 +52,28 @@ the bundle cache (`.cache`, created next to `shared`) are relative to those fold
 the `bnd.sh` of this repository or any bnd with Eclipse feature support (see below). A second
 release is added the same way: another folder with its own `shared` and product folders.
 
-## Packages (epp.2026-09)
+## Packages
 
-Every product has three launch files: `<product>.macosx.bndrun`, `<product>.win32.bndrun` and
-`<product>.linux.bndrun` in its folder.
+Both releases have the same ten packages and the same root features (EPP 2026-09 and 2026-12). Every
+product has three launch files: `<product>.macosx.bndrun`, `<product>.win32.bndrun` and
+`<product>.linux.bndrun` in its folder. Links point to the newest release.
 
 | Product | Package | Product id | Root features |
 |---|---|---|---|
-| [`java`](epp.2026-09/java/README.md) | Eclipse IDE for Java Developers | `org.eclipse.epp.package.java.product` | 18 + 10 |
-| [`jee`](epp.2026-09/jee/README.md) | Eclipse IDE for Enterprise Java and Web Developers | `...jee.product` | 82 + 10 |
-| [`committers`](epp.2026-09/committers/README.md) | Eclipse IDE for Eclipse Committers | `...committers.product` | 26 + 10 |
-| [`cpp`](epp.2026-09/cpp/README.md) | Eclipse IDE for C/C++ Developers | `...cpp.product` | 38 + 10 |
-| [`dsl`](epp.2026-09/dsl/README.md) | Eclipse IDE for Java and DSL Developers | `...dsl.product` | 13 + 10 |
-| [`rcp`](epp.2026-09/rcp/README.md) | Eclipse IDE for RCP and RAP Developers | `...rcp.product` | 29 + 10 |
-| [`modeling`](epp.2026-09/modeling/README.md) | Eclipse Modeling Tools | `...modeling.product` | 32 + 10 |
-| [`php`](epp.2026-09/php/README.md) | Eclipse IDE for PHP Developers | `...php.product` | 17 + 10 |
-| [`embedcpp`](epp.2026-09/embedcpp/README.md) | Eclipse IDE for Embedded C/C++ Developers | `...embedcpp.product` | 51 + 10 |
-| [`scout`](epp.2026-09/scout/README.md) | Eclipse IDE for Scout Developers | `...scout.product` | 18 + 10 |
+| [`java`](epp.2026-12/java/README.md) | Eclipse IDE for Java Developers | `org.eclipse.epp.package.java.product` | 18 + 10 |
+| [`jee`](epp.2026-12/jee/README.md) | Eclipse IDE for Enterprise Java and Web Developers | `...jee.product` | 82 + 10 |
+| [`committers`](epp.2026-12/committers/README.md) | Eclipse IDE for Eclipse Committers | `...committers.product` | 26 + 10 |
+| [`cpp`](epp.2026-12/cpp/README.md) | Eclipse IDE for C/C++ Developers | `...cpp.product` | 38 + 10 |
+| [`dsl`](epp.2026-12/dsl/README.md) | Eclipse DSL Tools | `...dsl.product` | 13 + 10 |
+| [`rcp`](epp.2026-12/rcp/README.md) | Eclipse for RCP and RAP Developers | `...rcp.product` | 29 + 10 |
+| [`modeling`](epp.2026-12/modeling/README.md) | Eclipse Modeling Tools | `...modeling.product` | 32 + 10 |
+| [`php`](epp.2026-12/php/README.md) | Eclipse IDE for PHP Developers | `...php.product` | 17 + 10 |
+| [`embedcpp`](epp.2026-12/embedcpp/README.md) | Eclipse IDE for Embedded C/C++ Developers | `...embedcpp.product` | 51 + 10 |
+| [`scout`](epp.2026-12/scout/README.md) | Eclipse for Scout Developers | `...scout.product` | 18 + 10 |
 
 The root features, product id, application (`org.eclipse.ui.ide.workbench`), JVM arguments
 and the Java 25 requirement come from the p2 metadata of
-`https://download.eclipse.org/technology/epp/packages/2026-09/`: the `epp.package.<id>`
+`https://download.eclipse.org/technology/epp/packages/<release>/`: the `epp.package.<id>`
 product IU lists the root features, the `toolingepp.package.<id>.config|ini.*` IUs carry
 the launcher configuration. The 10 common root features are shared by all packages
 (`shared/eclipse.shared.bndrun`): `org.eclipse.platform`, `egit`, `jgit`, `epp.mpc`,
@@ -137,13 +147,23 @@ with `-W`.
 
 ### Another release
 
-Create `epp.<release>` with a copy of `shared` and of the product folders of the previous one.
-In `shared/regenerate-indexes.bndrun` change the urls and file names, adapt the `-standalone`
-clauses in `shared/eclipse.shared.bndrun` and `-runee` / `-Dosgi.requiredJavaVersion` if needed,
-run `./bnd.sh repo -w epp.<release>/shared/regenerate-indexes.bndrun list`, compare the product
-definitions of the new EPP repository with the feature lists, re-resolve every launch file
-(`./resolve.sh -w -r epp.<release> <os>` per platform), and add the release to the matrix in
-`.github/workflows/ci.yml`.
+```bash
+bash .github/skills/add-eclipse-epp-release/scripts/add-epp-release.sh 2027-03
+```
+
+The skill [`add-eclipse-epp-release`](.github/skills/add-eclipse-epp-release/SKILL.md) creates
+`epp.<release>` from the p2 metadata alone, no installed product is needed:
+
+* The EPP repository (`technology/epp/packages/<release>`) holds the product definitions: root
+  features, extra bundles, Java version (product IUs `epp.package.<id>`), `eclipse.ini` and `config.ini`
+  (tooling units). Its artifacts are only the branding features and bundles and the native launchers, so
+  it cannot provide the bundles on its own.
+* The SimRel composite (`releases/<release>`, which also contains the EPP repository) provides all bundles
+  and the units that add VM arguments (`org.eclipse.jdt.core`, `org.eclipse.linuxtools.docker.feature`).
+
+It copies `shared/` from the previous release, regenerates the indexes (`regenerate-indexes.bndrun`,
+about 2 minutes: the P2Repository reads the p2 metadata, not the jars), resolves all launch files,
+writes the product READMEs and adds the release to the CI matrix.
 
 ### Launching like the installed packages
 
