@@ -1,8 +1,10 @@
 .cache/
 cnf/cache/
-eclipse.products/bin/
-eclipse.products/generated/
-eclipse.products/src/
+epp.*/bin/
+epp.*/bin_test/
+epp.*/generated/
+epp.*/src/
+epp.*/test/
 *.lock
 
 # OS & editor files
@@ -16,3 +18,19 @@ Thumbs.db
 .classpath
 .project
 .settings/
+
+# Script output
+epp.*/*.log
+epp.*/resolve-result.tsv
+epp.*/*/resolve-*.log
+epp.*/*/resolve-*.drift
+epp.*/*/*.orig
+epp.*/*/_probe.*
+epp.2026-09/*/generated/
+
+# Launch files generated from an installation
+installed/*/
+installed/bin/
+installed/src/
+installed/generated/
+!installed/applaunch/

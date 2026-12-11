@@ -1,0 +1,24 @@
+# Regenerates index/*.xml.gz from the p2 repositories. Not a launch: it only carries the
+# two P2Repository plugins. bnd downloads every artifact of the p2 repository to analyse it,
+# so this takes a while on the first run (the HTTP cache in ~/.bnd/urlcache is reused later).
+#
+#   ../../bnd.sh repo -w shared/regenerate-indexes.bndrun list
+#
+# To move to another release, change the two urls and the file names (and the -standalone
+# clauses in eclipse.shared.bndrun), then re-run the resolve for every package, see ../../README.md.
+
+-standalone: true
+
+-plugin.simrel: \
+	aQute.bnd.repository.p2.provider.P2Repository;\
+		name=SimRel-2026-09;\
+		url='https://download.eclipse.org/releases/2026-09/';\
+		location='${.}/index/simrel-2026-09.xml.gz';\
+		cache='${.}/../.cache/p2-simrel-2026-09'
+
+-plugin.epp: \
+	aQute.bnd.repository.p2.provider.P2Repository;\
+		name=EPP-2026-09;\
+		url='https://download.eclipse.org/technology/epp/packages/2026-09/';\
+		location='${.}/index/epp-2026-09.xml.gz';\
+		cache='${.}/../.cache/p2-epp-2026-09'
