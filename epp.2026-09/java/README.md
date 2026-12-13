@@ -203,6 +203,8 @@ bash ../bnd.sh run java/java.macosx.bndrun    # macOS on Apple silicon
 ```
 
 The IDE opens the workspace `java/workspace` (created on the first start, ignored by git) without a dialog.
+On macOS, `java.macosx.bndrun` also sets `eclipse.home.location` to the generated install area;
+without the native launcher, the macOS URI registration code otherwise fails during workbench startup.
 For another workspace change `osgi.instance.area` in `java.common.bndrun`; `-data` in `-runprogramargs` has no
 effect, because applaunch only sets locations that are still unset. `bnd run` stays in the foreground until the
 IDE is closed. Program arguments of the Equinox launcher (e.g. `-clearPersistedState`, `-consoleLog`)
