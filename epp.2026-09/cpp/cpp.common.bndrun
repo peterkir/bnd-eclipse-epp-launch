@@ -1,10 +1,12 @@
 # Eclipse IDE for C/C++ Developers (EPP 2026-09)
 # Recreates the installed package eclipse-cpp-2026-09-R: same bundles, start levels, eclipse.ini and
 # config.ini; bnd's launcher and org.bndtools.applaunch stand in for the Equinox launcher.
+# Generated from the p2 metadata of the EPP and SimRel repositories (skill add-eclipse-epp-release).
 # ~ keeps the values of this file over the ones of eclipse.shared.bndrun.
 -include: ~${.}/../shared/eclipse.shared.bndrun
 
 cpp.features = \
+	org.eclipse.cdt,\
 	org.eclipse.cdt.autotools,\
 	org.eclipse.cdt.build.crossgcc,\
 	org.eclipse.cdt.cmake,\
@@ -12,7 +14,6 @@ cpp.features = \
 	org.eclipse.cdt.debug.standalone,\
 	org.eclipse.cdt.debug.ui.memory,\
 	org.eclipse.cdt.docker.launcher,\
-	org.eclipse.cdt,\
 	org.eclipse.cdt.launch.remote,\
 	org.eclipse.cdt.launch.serial.feature,\
 	org.eclipse.cdt.llvm.dsf.lldb,\
@@ -48,10 +49,8 @@ cpp.features = \
 	${map;feature;${cpp.features}},\
 	bnd.identity;id=slf4j.simple
 
-# eclipse.ini: the VM arguments after -vmargs (vmargs.common: org.eclipse.jdt.core and
-# org.eclipse.epp.package.common.feature).
-# --add-opens: org.eclipse.linuxtools.docker.feature
-# slf4j.simpleLogger: the package installs slf4j.simple and silences it
+# eclipse.ini: the VM arguments after -vmargs (vmargs.common: added by units of every package).
+# then the VM arguments of org.eclipse.linuxtools.docker.feature.feature.group
 -runvm: \
 	${vmargs.common},\
 	--add-opens=java.base/java.io=ALL-UNNAMED,\

@@ -1,6 +1,7 @@
 # Eclipse IDE for Eclipse Committers (EPP 2026-09)
 # Recreates the installed package eclipse-committers-2026-09-R: same bundles, start levels, eclipse.ini and
 # config.ini; bnd's launcher and org.bndtools.applaunch stand in for the Equinox launcher.
+# Generated from the p2 metadata of the EPP and SimRel repositories (skill add-eclipse-epp-release).
 # ~ keeps the values of this file over the ones of eclipse.shared.bndrun.
 -include: ~${.}/../shared/eclipse.shared.bndrun
 
@@ -10,8 +11,8 @@ committers.features = \
 	org.eclipse.eclemma.feature,\
 	org.eclipse.egit.gitflow.feature,\
 	org.eclipse.epp.package.committers.feature,\
-	org.eclipse.jdt.bcoview.feature,\
 	org.eclipse.jdt,\
+	org.eclipse.jdt.bcoview.feature,\
 	org.eclipse.jgit.http.apache,\
 	org.eclipse.m2e.feature,\
 	org.eclipse.m2e.lemminx.feature,\
@@ -36,9 +37,7 @@ committers.features = \
 	${map;feature;${committers.features}},\
 	bnd.identity;id=slf4j.simple
 
-# eclipse.ini: the VM arguments after -vmargs (vmargs.common: org.eclipse.jdt.core and
-# org.eclipse.epp.package.common.feature).
-# slf4j.simpleLogger: the package installs slf4j.simple and silences it
+# eclipse.ini: the VM arguments after -vmargs (vmargs.common: added by units of every package).
 -runvm: \
 	${vmargs.common},\
 	-Dosgi.requiredJavaVersion=25,\

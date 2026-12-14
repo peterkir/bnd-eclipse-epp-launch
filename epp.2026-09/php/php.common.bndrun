@@ -1,6 +1,7 @@
 # Eclipse IDE for PHP Developers (EPP 2026-09)
 # Recreates the installed package eclipse-php-2026-09-R: same bundles, start levels, eclipse.ini and
 # config.ini; bnd's launcher and org.bndtools.applaunch stand in for the Equinox launcher.
+# Generated from the p2 metadata of the EPP and SimRel repositories (skill add-eclipse-epp-release).
 # ~ keeps the values of this file over the ones of eclipse.shared.bndrun.
 -include: ~${.}/../shared/eclipse.shared.bndrun
 
@@ -14,8 +15,8 @@ php.features = \
 	org.eclipse.mylyn.ide.feature,\
 	org.eclipse.mylyn.jenkins.feature,\
 	org.eclipse.mylyn.reviews.feature,\
-	org.eclipse.php.composer,\
 	org.eclipse.php,\
+	org.eclipse.php.composer,\
 	org.eclipse.php.mylyn,\
 	org.eclipse.php.phpunit.feature,\
 	org.eclipse.php.profiler,\
@@ -27,9 +28,7 @@ php.features = \
 	${map;feature;${php.features}},\
 	bnd.identity;id=slf4j.simple
 
-# eclipse.ini: the VM arguments after -vmargs (vmargs.common: org.eclipse.jdt.core and
-# org.eclipse.epp.package.common.feature).
-# slf4j.simpleLogger: the package installs slf4j.simple and silences it
+# eclipse.ini: the VM arguments after -vmargs (vmargs.common: added by units of every package).
 -runvm: \
 	${vmargs.common},\
 	-Dosgi.requiredJavaVersion=25,\

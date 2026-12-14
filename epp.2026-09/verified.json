@@ -1,0 +1,18 @@
+{
+ "win32": {
+  "java": "Windows 11 x86_64, Temurin 25.0.3, bnd 7.6.0-SNAPSHOT: `java.win32.bndrun` brought up the workbench window after 63 s with no error or warning entries in the workspace log; `resolve resolve -x` passes for win32, linux and macosx. macOS was not started.",
+  "jee": "Windows 11 x86_64, Temurin 25.0.3, bnd 7.6.0-SNAPSHOT: `jee.win32.bndrun` brought up the workbench window after 77 s with no error or warning entries in the workspace log; `resolve resolve -x` passes for win32, linux and macosx. macOS was not started.",
+  "committers": "Windows 11 x86_64, Temurin 25.0.3, bnd 7.6.0-SNAPSHOT: `committers.win32.bndrun` brought up the workbench window after 56 s with no error or warning entries in the workspace log; `resolve resolve -x` passes for win32, linux and macosx. macOS was not started.",
+  "cpp": "Windows 11 x86_64, Temurin 25.0.3, bnd 7.6.0-SNAPSHOT: `cpp.win32.bndrun` brought up the workbench window after 21 s with no error or warning entries in the workspace log; `resolve resolve -x` passes for win32, linux and macosx. macOS was not started.",
+  "dsl": "Windows 11 x86_64, Temurin 25.0.3, bnd 7.6.0-SNAPSHOT: `dsl.win32.bndrun` brought up the workbench window after 63 s with no error or warning entries in the workspace log; `resolve resolve -x` passes for win32, linux and macosx. macOS was not started.",
+  "rcp": "Windows 11 x86_64, Temurin 25.0.3, bnd 7.6.0-SNAPSHOT: `rcp.win32.bndrun` brought up the workbench window after 63 s with no error or warning entries in the workspace log; `resolve resolve -x` passes for win32, linux and macosx. macOS was not started.",
+  "modeling": "Windows 11 x86_64, Temurin 25.0.3, bnd 7.6.0-SNAPSHOT: `modeling.win32.bndrun` brought up the workbench window after 92 s with no error or warning entries in the workspace log; `resolve resolve -x` passes for win32, linux and macosx. macOS was not started.",
+  "php": "Windows 11 x86_64, Temurin 25.0.3, bnd 7.6.0-SNAPSHOT: `php.win32.bndrun` brought up the workbench window after 49 s with no error or warning entries in the workspace log; `resolve resolve -x` passes for win32, linux and macosx. macOS was not started.",
+  "embedcpp": "Windows 11 x86_64, Temurin 25.0.3, bnd 7.6.0-SNAPSHOT: `embedcpp.win32.bndrun` brought up the workbench window after 56 s with no error or warning entries in the workspace log; `resolve resolve -x` passes for win32, linux and macosx. macOS was not started.",
+  "scout": "Windows 11 x86_64, Temurin 25.0.3, bnd 7.6.0-SNAPSHOT: `scout.win32.bndrun` brought up the workbench window after 56 s with no error or warning entries in the workspace log; `resolve resolve -x` passes for win32, linux and macosx. macOS was not started."
+ },
+ "wsl": "On Windows 11 with WSL 2 and the Windows checkout under `/mnt/c`, Temurin 25.0.5.1 in `~/.jdks`, bnd\n7.6.0-SNAPSHOT:\n\n* Ubuntu 24.04 (WSLg): `java.linux.bndrun` and `cpp.linux.bndrun` brought up the workbench windows\n  `java - Eclipse IDE (Ubuntu)` and `cpp - Eclipse IDE (Ubuntu)`, no error entries in the workspace log.\n* Debian 13: headless check of `java.linux.bndrun` without GTK (the package sources were not reachable\n  through the proxy): 0 `BundleException`, every bundle `ACTIV`, `STRTD` or `RSLVD`. The workbench was not started.\n\nThe other products use the same shared and platform files; they were not started in WSL.",
+ "bundles_info": {
+  "java": "With these, the resolved `java.win32.bndrun` has the same bundle names and versions as\n`configuration/org.eclipse.equinox.simpleconfigurator/bundles.info` of `eclipse-java-2026-09-R-win32-x86_64`,\nexcept the bundled JRE (`org.eclipse.justj.*`) and `org.eclipse.osgi`, which is `-runfw`."
+ }
+}

@@ -18,7 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         # add a release folder here (and its products below) to cover it
-        release: [epp.2026-09]
+        release: [epp.2026-09, epp.2026-12]
         package: [java, jee, committers, cpp, dsl, rcp, modeling, php, embedcpp, scout]
         os: [linux, win32, macosx]
     steps:

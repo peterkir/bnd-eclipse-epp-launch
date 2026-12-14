@@ -116,8 +116,7 @@ common.features = \
 # What the native launcher puts in front of the arguments of eclipse.ini
 launcher.args = -os, ${platform.os}, -ws, ${platform.ws}, -arch, ${platform.arch}
 
-# VM arguments that p2 adds to the eclipse.ini of every package: org.eclipse.jdt.core and
-# org.eclipse.epp.package.common.feature
+# VM arguments that p2 adds to the eclipse.ini of every package: org.eclipse.jdt.core, org.eclipse.epp.package.common.feature.feature.group
 vmargs.common = \
 	-XX:CompileCommand=quiet,\
 	'-XX:CompileCommand=exclude org.eclipse.jdt.internal.core.dom.rewrite.ASTRewriteAnalyzer::getExtendedRange',\
