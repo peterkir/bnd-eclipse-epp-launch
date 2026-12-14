@@ -1,5 +1,8 @@
 -include: ${.}/java.common.bndrun, ${.}/../shared/platform.macosx.aarch64.bndrun
 
+# The native launcher normally sets this; macOS URI registration expects it even without an app bundle.
+-runproperties.macosx: eclipse.home.location=file:${.}/generated
+
 -runbundles: \
 	bcpg;version='[1.85.0,1.85.1)',\
 	bcpkix;version='[1.85.0,1.85.1)',\
