@@ -275,6 +275,32 @@ def count_workspace_log_errors(workspace_dir: pathlib.Path) -> int:
     return len(pattern.findall(log_file.read_text(encoding="utf-8", errors="replace")))
 
 
+def build_launch_command(
+    root: pathlib.Path, target_os: str, launch_arg: str
+) -> tuple[list[str], dict[str, str]]:
+    env = os.environ.copy()
+    if target_os != "win32":
+        return ["bash", str(root / "bnd.sh"), "run", launch_arg], env
+
+    # On Windows, calling "bash" from Python can resolve to System32\bash.exe (WSL).
+    # Invoke Java/bnd directly with the same XML entity limits that bnd.sh sets.
+    xml_opts = "-Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0"
+    existing = env.get("JAVA_TOOL_OPTIONS", "").strip()
+    env["JAVA_TOOL_OPTIONS"] = f"{existing} {xml_opts}".strip()
+
+    bnd_jar = env.get("BND_JAR", "").strip()
+    if bnd_jar:
+        java_home = env.get("JAVA_HOME", "").strip()
+        java_bin = (
+            str(pathlib.Path(java_home) / "bin" / "java.exe")
+            if java_home and (pathlib.Path(java_home) / "bin" / "java.exe").is_file()
+            else "java"
+        )
+        return [java_bin, "-jar", bnd_jar, "run", launch_arg], env
+
+    return ["bnd", "run", launch_arg], env
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("release", help="Release folder name, e.g. epp.2026-12")
@@ -305,9 +331,11 @@ def main() -> int:
     if args.os == "macosx":
         probe_bin = compile_macos_probe(tmpdir)
 
+    cmd, env = build_launch_command(root, args.os, f"{args.package}/{bndrun.name}")
     popen_kwargs: dict = {
         "cwd": str(release_dir),
         "stdin": subprocess.DEVNULL,
+        "env": env,
     }
     if args.os == "win32":
         popen_kwargs["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
@@ -324,10 +352,7 @@ def main() -> int:
     with open(log_path, "wb") as log_fh:
         popen_kwargs["stdout"] = log_fh
         popen_kwargs["stderr"] = subprocess.STDOUT
-        proc = subprocess.Popen(
-            ["bash", str(root / "bnd.sh"), "run", f"{args.package}/{bndrun.name}"],
-            **popen_kwargs,
-        )
+        proc = subprocess.Popen(cmd, **popen_kwargs)
         try:
             while time.time() < deadline:
                 rc = proc.poll()
