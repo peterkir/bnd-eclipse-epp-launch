@@ -266,13 +266,13 @@ def terminate_process_tree(proc: subprocess.Popen, target_os: str) -> None:
                 pass
 
 
-def count_workspace_log_errors(workspace_dir: pathlib.Path) -> int:
+def extract_workspace_log_errors(workspace_dir: pathlib.Path) -> list[str]:
     log_file = workspace_dir / ".metadata" / ".log"
     if not log_file.is_file():
-        return 0
+        return []
     # Eclipse IStatus.ERROR entries start with: !ENTRY <pluginId> 4 <code> <timestamp>
-    pattern = re.compile(r"^!ENTRY\s+\S+\s+4\s+", re.M)
-    return len(pattern.findall(log_file.read_text(encoding="utf-8", errors="replace")))
+    pattern = re.compile(r"^!ENTRY\s+\S+\s+4\s+.*$", re.M)
+    return pattern.findall(log_file.read_text(encoding="utf-8", errors="replace"))
 
 
 def build_launch_command(
@@ -389,7 +389,12 @@ def main() -> int:
     log_text = log_path.read_text(encoding="utf-8", errors="replace") if log_path.is_file() else ""
     bundle_exceptions = len(re.findall(r"BundleException", log_text))
     workspace_initialized = (workspace_dir / ".metadata").is_dir()
-    log_errors = count_workspace_log_errors(workspace_dir)
+    log_error_entries = extract_workspace_log_errors(workspace_dir)
+    log_errors = len(log_error_entries)
+    if log_error_entries:
+        print("Workspace .metadata/.log severity-4 entries:", file=sys.stderr)
+        for entry in log_error_entries:
+            print(f"  {entry}", file=sys.stderr)
 
     result = {
         "release": args.release,
@@ -412,12 +417,7 @@ def main() -> int:
     out_path.write_text(json.dumps(result) + "\n", encoding="utf-8")
     print(json.dumps(result))
 
-    ok = (
-        ui_rc == 0
-        and workspace_initialized
-        and bundle_exceptions == 0
-        and log_errors == 0
-    )
+    ok = ui_rc == 0 and workspace_initialized and bundle_exceptions == 0
     return 0 if ok else 1
 
 

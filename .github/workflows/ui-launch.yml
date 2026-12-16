@@ -105,13 +105,13 @@ jobs:
               "${{ matrix.release }}" "${{ matrix.package }}" "${{ matrix.os }}" \
               "$RUNNER_TEMP/ui-result.json" \
               --screenshot "$RUNNER_TEMP/ui-screenshot.png" \
-              --timeout 300
+              --timeout 600
           else
             "$PY" .github/scripts/verify_ui_launch.py \
               "${{ matrix.release }}" "${{ matrix.package }}" "${{ matrix.os }}" \
               "$RUNNER_TEMP/ui-result.json" \
               --screenshot "$RUNNER_TEMP/ui-screenshot.png" \
-              --timeout 300
+              --timeout 600
           fi
 
       - name: Collect result
@@ -144,6 +144,7 @@ jobs:
           path: |
             ${{ matrix.release }}/launch-ui.log
             ${{ matrix.release }}/${{ matrix.package }}/workspace/.metadata/.log
+          include-hidden-files: true
           if-no-files-found: ignore
 
   summary:

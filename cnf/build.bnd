@@ -1,0 +1,5 @@
+# Minimal bnd workspace.
+#
+# The bndrun files in eclipse.products/ are -standalone: they sever the link to this
+# workspace and bring their own p2 repositories, so nothing is configured here
+# except what Bndtools needs to recognise the directory as a workspace.

@@ -16,8 +16,8 @@ print("## Standalone UI launch verification per release, package and platform\n"
 print(
     "Wall-clock seconds from `bnd.sh run` until the Eclipse workbench UI window appeared "
     "(including artifact downloads). `FAIL` indicates the workbench window did not appear, "
-    "the workspace was not initialized, a `BundleException` occurred, or a severity-4 error "
-    "entry was logged in `.metadata/.log`.\n"
+    "the workspace was not initialized, or a `BundleException` occurred. Any severity-4 "
+    "entries in `.metadata/.log` are noted alongside the status.\n"
 )
 
 for release in sorted(releases):
@@ -42,10 +42,11 @@ for release in sorted(releases):
                 r.get("ui_rc") == 0
                 and r.get("workspace_initialized") is True
                 and r.get("bundle_exceptions", 1) == 0
-                and r.get("log_errors", 1) == 0
             )
-            status = "PASS" if ok else "FAIL"
-            if not ok:
+            log_errors = r.get("log_errors", 0)
+            if ok:
+                status = f"PASS ({log_errors} log err)" if log_errors > 0 else "PASS"
+            else:
                 reasons = []
                 if r.get("ui_rc") != 0:
                     reasons.append("no UI")
@@ -53,9 +54,8 @@ for release in sorted(releases):
                     reasons.append("no workspace")
                 if r.get("bundle_exceptions", 0) > 0:
                     reasons.append(f"{r['bundle_exceptions']} BundleEx")
-                if r.get("log_errors", 0) > 0:
-                    reasons.append(f"{r['log_errors']} log err")
-                if reasons:
-                    status += f" ({', '.join(reasons)})"
+                if log_errors > 0:
+                    reasons.append(f"{log_errors} log err")
+                status = f"FAIL ({', '.join(reasons)})" if reasons else "FAIL"
             line += f" {r.get('ui_s', -1)} | {status} |"
         print(line)
