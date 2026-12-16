@@ -106,12 +106,15 @@ common.features = \
 	!org.eclipse.swt.gtk.*,\
 	!org.eclipse.swt.win32.*${if;${def;platform.foreign};,${platform.foreign}}
 
-# osgi.compatibility.bootdelegation is what EclipseStarter (the Equinox launcher) sets: bundles load
-# JRE packages they do not import (e.g. org.xml.sax in p2) from the boot class path.
+# osgi.compatibility.bootdelegation and osgi.framework.useSystemProperties are what EclipseStarter
+# (the Equinox launcher) sets: bundles load JRE packages they do not import (e.g. org.xml.sax in
+# p2) from the boot class path, and Equinox configuration properties (e.g. eclipse.home.location,
+# read via System.getProperty by org.eclipse.urischeme on macOS) are mirrored in System properties.
 -runproperties.installation: \
 	launch.startlevel.default=5,\
 	org.osgi.framework.startlevel.beginning=7,\
-	osgi.compatibility.bootdelegation=true
+	osgi.compatibility.bootdelegation=true,\
+	osgi.framework.useSystemProperties=true
 
 # What the native launcher puts in front of the arguments of eclipse.ini
 launcher.args = -os, ${platform.os}, -ws, ${platform.ws}, -arch, ${platform.arch}
