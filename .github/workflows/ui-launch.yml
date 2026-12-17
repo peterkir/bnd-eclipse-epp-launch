@@ -1,0 +1,165 @@
+name: UI Launch
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release folder to verify (e.g. epp.2026-12; empty = all epp.* releases)
+        required: false
+        default: ''
+      package:
+        description: Package to verify (e.g. java; empty = all packages)
+        required: false
+        default: ''
+      os:
+        description: Target platform
+        required: false
+        type: choice
+        default: all
+        options:
+          - all
+          - linux
+          - win32
+          - macosx
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    name: Discover standalone EPP bndruns
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.discover.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: discover
+        name: Scan epp.* releases
+        run: |
+          matrix=$(python3 .github/scripts/discover_bndruns.py \
+            --release "${{ inputs.release || '' }}" \
+            --package "${{ inputs.package || '' }}" \
+            --os "${{ inputs.os || 'all' }}")
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  verify-ui:
+    name: ${{ matrix.release }} / ${{ matrix.package }} / ${{ matrix.os }}
+    needs: discover
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.discover.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java_version }}
+
+      - name: Download bnd with Eclipse feature support
+        shell: bash
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/bnd.jar" \
+            https://bndtools.jfrog.io/artifactory/libs-snapshot-local/biz/aQute/bnd/biz.aQute.bnd/7.6.0-SNAPSHOT/biz.aQute.bnd-7.6.0-SNAPSHOT.jar
+          echo "BND_JAR=$RUNNER_TEMP/bnd.jar" >> "$GITHUB_ENV"
+
+      - name: Install X11 and GTK dependencies (Linux)
+        if: matrix.os == 'linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            xvfb openbox xdotool x11-utils scrot dbus-x11
+          sudo apt-get install -y --no-install-recommends libgtk-3-0t64 || \
+            sudo apt-get install -y --no-install-recommends libgtk-3-0
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-0 || true
+
+      - name: Verify standalone launch to UI
+        shell: bash
+        run: |
+          PY=$(command -v python3 || command -v python)
+          if [ "${{ matrix.os }}" = "linux" ]; then
+            export DISPLAY=:99
+            export NO_AT_BRIDGE=1
+            export SWT_GTK3=1
+            Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp &
+            XVFB_PID=$!
+            cleanup() {
+              kill "${WM_PID:-}" "$XVFB_PID" 2>/dev/null || true
+            }
+            trap cleanup EXIT
+            for _ in $(seq 1 30); do
+              xdpyinfo -display :99 >/dev/null 2>&1 && break
+              sleep 0.2
+            done
+            openbox &
+            WM_PID=$!
+            sleep 1
+            dbus-run-session -- "$PY" .github/scripts/verify_ui_launch.py \
+              "${{ matrix.release }}" "${{ matrix.package }}" "${{ matrix.os }}" \
+              "$RUNNER_TEMP/ui-result.json" \
+              --screenshot "$RUNNER_TEMP/ui-screenshot.png" \
+              --timeout 600
+          else
+            "$PY" .github/scripts/verify_ui_launch.py \
+              "${{ matrix.release }}" "${{ matrix.package }}" "${{ matrix.os }}" \
+              "$RUNNER_TEMP/ui-result.json" \
+              --screenshot "$RUNNER_TEMP/ui-screenshot.png" \
+              --timeout 600
+          fi
+
+      - name: Collect result
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p ui-results
+          cp "$RUNNER_TEMP/ui-result.json" ui-results/ 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-result-${{ matrix.release }}-${{ matrix.package }}-${{ matrix.os }}
+          path: ui-results/*.json
+          if-no-files-found: warn
+
+      - name: Upload UI screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screenshot-${{ matrix.release }}-${{ matrix.package }}-${{ matrix.os }}
+          path: ${{ runner.temp }}/ui-screenshot.png
+          if-no-files-found: ignore
+
+      - name: Upload logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-logs-${{ matrix.release }}-${{ matrix.package }}-${{ matrix.os }}
+          path: |
+            ${{ matrix.release }}/launch-ui.log
+            ${{ matrix.release }}/${{ matrix.package }}/workspace/.metadata/.log
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  summary:
+    name: UI launch overview
+    needs: verify-ui
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ui-result-*
+          path: ui-results
+          merge-multiple: false
+
+      - name: Publish table in the job summary
+        run: python3 .github/scripts/ui_summary.py ui-results | tee -a "$GITHUB_STEP_SUMMARY"

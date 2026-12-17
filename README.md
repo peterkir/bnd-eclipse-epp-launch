@@ -196,8 +196,11 @@ design with diagrams (e.g. [`java`](epp.2026-09/java/README.md)).
   `osgi.install.area` is `<product>/generated`, the configuration area (`-runstorage`, kept with `-runkeep`)
   is `<product>/generated/configuration-<os>` (one per platform, so Windows and WSL can share a checkout),
   as `eclipse/` and `eclipse/configuration` in the installation.
-* **EclipseStarter defaults**: `osgi.compatibility.bootdelegation=true`, without it
-  `org.eclipse.equinox.p2.repository` fails with `NoClassDefFoundError: org/xml/sax/SAXException`.
+* **EclipseStarter defaults**: `osgi.compatibility.bootdelegation=true` (without it
+  `org.eclipse.equinox.p2.repository` fails with `NoClassDefFoundError: org/xml/sax/SAXException`)
+  and `osgi.framework.useSystemProperties=true` (without it `eclipse.home.location` is missing from
+  `System.getProperties()` and `org.eclipse.urischeme`'s `RegistrationMacOsX` aborts workbench
+  startup on macOS with a `NullPointerException`).
 * **Precedence**: by default an included file overwrites the properties of the including one; with the
   [`~` prefix](https://bnd.bndtools.org/instructions/include.html#explanation-of--include-instruction) it
   does not, so the product's `-runvm`/`-runprogramargs`/`-runproperties` win over `eclipse.shared.bndrun`.

@@ -45,6 +45,8 @@ Notes:
 
 The CI workflow (`.github/workflows/ci.yml`) repeats the measurement on GitHub-hosted runners (linux, win32, macosx) for every release folder, product and platform: `resolve.sh` (resolve plus drift check against the stored `-runbundles`), `resolve -x` and a headless launch. The result table is published in the summary of each run. The tables above were measured locally and are not comparable with the runner numbers.
 
+The UI launch workflow (`.github/workflows/ui-launch.yml`) dynamically discovers all `epp.*` release folders and their standalone `<product>.<os>.bndrun` files (via `.github/scripts/discover_bndruns.py`), launches each package to its Eclipse workbench UI on `ubuntu-latest` (Xvfb + Openbox), `windows-latest` and `macos-latest` (via `.github/scripts/verify_ui_launch.py`), checks for `BundleException` and workspace `.metadata/.log` errors, uploads a UI screenshot, and publishes a summary table (via `.github/scripts/ui_summary.py`).
+
 Check a platform locally with `./resolve.sh [-r <release>] [os] [product...]`, see the README.
 
 ## Launching an installed product through bnd and applaunch
@@ -129,8 +131,10 @@ Findings while making the launch behave like `eclipse.exe`:
   `-runvm` was silently replaced by the shared one. `-include: ~<file>` keeps the including file's
   properties (`Processor.doIncludeFile` with `overwrite=false`, no namespaced copy), so every product
   includes `~eclipse.shared.bndrun`.
-* `EclipseStarter` enables `osgi.compatibility.bootdelegation`; started by bnd, Equinox does not, and p2
-  cannot load `org.xml.sax`.
+* `EclipseStarter` enables `osgi.compatibility.bootdelegation` and `osgi.framework.useSystemProperties`;
+  started by bnd, Equinox enables neither, so p2 cannot load `org.xml.sax` and on macOS
+  `org.eclipse.urischeme`'s `RegistrationMacOsX` throws a `NullPointerException` during workbench
+  initialization because `System.getProperty("eclipse.home.location")` is `null`.
 * Without `osgi.install.area` Equinox uses the folder of the framework jar in `.cache`, and Oomph writes
   a `configuration` folder relative to it into the product folder.
 * `resolve -W` merges changed entries at the end of `-runbundles` while `resolve -x` compares the order;
