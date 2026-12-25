@@ -29,6 +29,12 @@ jobs:
           distribution: temurin
           java-version: '25'
 
+      - name: Cache Maven artifacts
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-v1-${{ hashFiles('epp.*/shared/eclipse.shared.bndrun') }}
+
       - name: Download bnd with Eclipse feature support
         shell: bash
         run: |
